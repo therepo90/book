@@ -64,6 +64,7 @@ Na korytarzu stała dziewczyna w czerwonym płaszczu. Miała rozmazany tusz pod 
         class="inline-input"
       />
     </div>
+    <div class="page-curl" title="Następna strona"></div>
   </div>
 </div>
 
@@ -245,6 +246,35 @@ Na korytarzu stała dziewczyna w czerwonym płaszczu. Miała rozmazany tusz pod 
   .inline-input:focus {
     outline: none;
     border-bottom: 1px dashed #8b4513;
+  }
+
+  .page-curl {
+    position: absolute;
+    bottom: 0;
+    right: 0;
+    width: 65px;
+    height: 65px;
+    z-index: 30;
+    background: linear-gradient(135deg, transparent 50%, #dcd1ba 50%);
+    cursor: pointer;
+    transition: all 0.3s ease;
+  }
+
+  .page-curl:hover {
+    width: 85px;
+    height: 85px;
+  }
+
+  .page-curl::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(135deg, #fff7e6 0%, #e3d5b8 100%);
+    clip-path: polygon(0 0, 100% 0, 0 100%);
+    filter: drop-shadow(3px 3px 4px rgba(0, 0, 0, 0.4));
   }
 
   /* Remove button styles */
