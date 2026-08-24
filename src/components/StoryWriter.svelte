@@ -33,6 +33,10 @@ Na korytarzu stała dziewczyna w czerwonym płaszczu. Miała rozmazany tusz pod 
 <div class="book-container">
   <div class="book-cover"></div>
   <div class="book-page left-page">
+    <div class="page-decorations">
+      <span class="page-header">Opowieść</span>
+      <span class="page-number">1</span>
+    </div>
     <div class="text-content">
       <p class="story-text">{story}</p>
       <input
@@ -45,6 +49,10 @@ Na korytarzu stała dziewczyna w czerwonym płaszczu. Miała rozmazany tusz pod 
     </div>
   </div>
   <div class="book-page right-page">
+    <div class="page-decorations">
+      <span class="page-header">Rozdział I</span>
+      <span class="page-number">2</span>
+    </div>
     <div class="text-content translated">
       <p class="story-text">{story}</p>
       <input
@@ -56,14 +64,13 @@ Na korytarzu stała dziewczyna w czerwonym płaszczu. Miała rozmazany tusz pod 
       />
     </div>
   </div>
-  <div class="book-spine"></div>
 </div>
 
 <style>
   .book-container {
     display: flex;
     justify-content: center;
-    margin-top: 2rem;
+    margin-top: 3rem;
     perspective: 2000px; /* For 3D effect */
     position: relative;
     transform-style: preserve-3d;
@@ -71,21 +78,23 @@ Na korytarzu stała dziewczyna w czerwonym płaszczu. Miała rozmazany tusz pod 
 
   .book-cover {
     position: absolute;
-    width: 400px;
-    height: 600px;
-    background-color: #5a2d0c; /* Darker brown for cover */
-    border-radius: 8px;
-    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
-    transform: translateZ(-20px) rotateY(5deg); /* Behind the left page */
+    width: 820px;
+    height: 630px;
+    left: calc(50% - 410px);
+    top: -15px;
+    background-color: #3e1b04; /* Classy dark leather */
+    border-radius: 12px;
+    box-shadow: inset 2px 2px 5px rgba(255, 255, 255, 0.1), 0 15px 40px rgba(0, 0, 0, 0.5);
+    transform: translateZ(-20px);
     z-index: 0;
   }
 
   .book-page {
     width: 400px;
     height: 600px;
-    background-color: #fdfaf6;
+    background-color: #fcf8ee; /* Warmer book paper */
     border: 1px solid #d4ccb6;
-    box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+    box-shadow: 0 0 15px rgba(0, 0, 0, 0.1);
     box-sizing: border-box;
     position: relative;
     color: #333;
@@ -93,15 +102,65 @@ Na korytarzu stała dziewczyna w czerwonym płaszczu. Miała rozmazany tusz pod 
     overflow: hidden;
   }
 
+  .book-page::before {
+    content: "";
+    position: absolute;
+    top: 18px; bottom: 18px;
+    left: 18px; right: 18px;
+    border: 3px double #d4ccb6; /* Stylish frame */
+    pointer-events: none;
+    z-index: 10;
+  }
+
+  .book-page::after {
+    content: "";
+    position: absolute;
+    top: 0; bottom: 0;
+    width: 35px;
+    pointer-events: none;
+    z-index: 10;
+  }
+
+  .page-decorations {
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    pointer-events: none;
+    z-index: 12;
+  }
+
+  .page-header {
+    position: absolute;
+    top: 32px;
+    width: 100%;
+    text-align: center;
+    font-family: 'Georgia', serif;
+    font-style: italic;
+    color: #9c8e7a;
+    font-size: 0.8rem;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+  }
+
+  .page-number {
+    position: absolute;
+    bottom: 30px;
+    width: 100%;
+    text-align: center;
+    font-family: 'Georgia', serif;
+    color: #9c8e7a;
+    font-size: 0.9rem;
+  }
+
   .text-content {
     width: 800px;
     height: 100%;
-    padding: 2rem;
+    padding: 6rem 3.5rem 5rem 3.5rem; /* Larger margins for headers and text */
     box-sizing: border-box;
     column-count: 2;
     column-gap: 4rem;
     font-family: 'Georgia', serif;
-    line-height: 1.6;
+    line-height: 1.7;
+    text-align: justify;
   }
 
   .text-content.translated {
@@ -110,30 +169,38 @@ Na korytarzu stała dziewczyna w czerwonym płaszczu. Miała rozmazany tusz pod 
 
   .left-page {
     border-right: none;
-    border-top-left-radius: 8px;
-    border-bottom-left-radius: 8px;
+    border-top-left-radius: 6px;
+    border-bottom-left-radius: 6px;
     transform-origin: right;
-    transform: rotateY(5deg);
+    transform: rotateY(2deg); /* Flatter open look */
+  }
+
+  .left-page::before {
+    border-right: none;
+    border-radius: 4px 0 0 4px;
+  }
+
+  .left-page::after {
+    right: 0;
+    background: linear-gradient(to left, rgba(0,0,0,0.08), transparent);
   }
 
   .right-page {
     border-left: none;
-    border-top-right-radius: 8px;
-    border-bottom-right-radius: 8px;
+    border-top-right-radius: 6px;
+    border-bottom-right-radius: 6px;
     transform-origin: left;
-    transform: rotateY(-5deg);
+    transform: rotateY(-2deg); /* Flatter open look */
   }
 
-  .book-spine {
-    position: absolute;
-    width: 40px;
-    height: 600px;
-    background-color: #4a250a; /* Even darker brown for spine */
-    border-radius: 0 8px 8px 0;
-    transform: translateX(-20px) rotateY(90deg) translateZ(-20px); /* Positioned as a spine */
-    transform-origin: center left;
-    box-shadow: -5px 0 10px rgba(0, 0, 0, 0.2);
-    z-index: 0;
+  .right-page::before {
+    border-left: none;
+    border-radius: 0 4px 4px 0;
+  }
+
+  .right-page::after {
+    left: 0;
+    background: linear-gradient(to right, rgba(0,0,0,0.08), transparent);
   }
 
   .story-text {
