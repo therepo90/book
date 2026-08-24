@@ -34,7 +34,7 @@ Na korytarzu stała dziewczyna w czerwonym płaszczu. Miała rozmazany tusz pod 
   <div class="book-cover"></div>
   <div class="book-page left-page">
     <div class="page-decorations">
-      <span class="page-header">Opowieść</span>
+      <span class="page-header">Bukowski post mortem</span>
       <span class="page-number">1</span>
     </div>
     <div class="text-content">
@@ -158,6 +158,7 @@ Na korytarzu stała dziewczyna w czerwonym płaszczu. Miała rozmazany tusz pod 
     box-sizing: border-box;
     column-count: 2;
     column-gap: 4rem;
+    column-fill: auto;
     font-family: 'Georgia', serif;
     line-height: 1.7;
     text-align: justify;
