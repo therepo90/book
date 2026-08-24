@@ -1,5 +1,18 @@
 <script>
-  let story = "The wind howled through the empty fields, carrying with it the faint scent of rain and the heavy silence of a missing child. Dorothy clutched a worn teddy bear, her eyes scanning the horizon for any sign of her lost daughter, Lily.";
+  let story = `
+  Miałem trzydzieści siedem dolarów, pustą lodówkę i kobietę, która od dwóch dni nie odbierała telefonu.
+
+O ósmej rano ktoś zapukał do drzwi.
+
+Nie spodziewałem się nikogo. Ludzie zwykle pukają, kiedy czegoś chcą. Pieniędzy, podpisu albo kłopotów. Tego dnia miałem tylko trzydzieści siedem dolarów, więc zostały mi kłopoty.
+
+Otworzyłem.
+
+Na korytarzu stała dziewczyna w czerwonym płaszczu. Miała rozmazany tusz pod oczami i krew na lewej dłoni.
+
+— Jesteś Michał? — zapytała.
+
+  `;
   let newSentence = "";
 
   function addSentence() {
