@@ -49,6 +49,7 @@ Na korytarzu stała dziewczyna w czerwonym płaszczu. Miała rozmazany tusz pod 
     </div>
   </div>
   <div class="book-page right-page">
+    <div class="watermark"></div>
     <div class="page-decorations">
       <span class="page-header">Rozdział I</span>
       <span class="page-number">2</span>
@@ -151,6 +152,22 @@ Na korytarzu stała dziewczyna w czerwonym płaszczu. Miała rozmazany tusz pod 
     font-size: 0.9rem;
   }
 
+  .watermark {
+    position: absolute;
+    bottom: 40px;
+    right: 20px;
+    width: 250px;
+    height: 350px;
+    background-image: url('https://bukowskiforum.com/attachments/aa4e292f5784c4509187570e3fcad8a9-jpg.15079/');
+    background-size: contain;
+    background-position: bottom right;
+    background-repeat: no-repeat;
+    opacity: 0.12; /* Low opacity so it's subtle */
+    pointer-events: none; /* Allows clicking through it */
+    z-index: 5;
+    mix-blend-mode: multiply; /* Blends nicely with the warm background */
+  }
+
   .text-content {
     width: 800px;
     height: 100%;
@@ -162,6 +179,8 @@ Na korytarzu stała dziewczyna w czerwonym płaszczu. Miała rozmazany tusz pod 
     font-family: 'Georgia', serif;
     line-height: 1.7;
     text-align: justify;
+    position: relative;
+    z-index: 20;
   }
 
   .text-content.translated {
