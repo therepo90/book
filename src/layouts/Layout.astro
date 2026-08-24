@@ -15,6 +15,7 @@ const { title } = Astro.props;
 		<link rel="icon" href="/favicon.ico" />
 		<meta name="generator" content={Astro.generator} />
 		<title>{title}</title>
+		<link href="https://fonts.googleapis.com/css2?family=Special+Elite&display=swap" rel="stylesheet">
 	</head>
 	<body>
 		<header>
@@ -26,18 +27,29 @@ const { title } = Astro.props;
 	</body>
 </html>
 <style is:global>
-	header{
-		padding: 8px;
-		font-weight: bold;
-		a {
-			color: black;
-			text-decoration: none;
-
-		}
+	header {
+		padding: 1.5rem 2rem;
+		text-align: center;
+		background-color: rgba(20, 15, 12, 0.8);
+		border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+		box-shadow: 0 4px 12px rgba(0,0,0,0.5);
+		backdrop-filter: blur(4px);
+	}
+	header a {
+		color: #d4ccb6;
+		text-decoration: none;
+		font-family: 'Special Elite', 'Courier New', Courier, monospace;
+		font-size: 2.2rem;
+		letter-spacing: 2px;
+		text-shadow: 2px 2px 4px rgba(0,0,0,0.8);
+		transition: color 0.3s ease;
+	}
+	header a:hover {
+		color: #ffffff;
 	}
 	html {
 		font-size: 16px;
-		font-family: system-ui, sans-serif;
+		font-family: 'Special Elite', 'Courier New', Courier, monospace;
 	}
 	code {
 		font-family: Menlo, Monaco, Lucida Console, Liberation Mono, DejaVu Sans Mono,
@@ -47,5 +59,11 @@ const { title } = Astro.props;
 	body {
 		margin: 0;
 		min-height: 100vh;
+		background-color: #1a1512;
+		background-image: linear-gradient(rgb(0 0 0 / 40%), rgb(149 149 149 / 50%)), url(/bg1.jpg);background-repeat: no-repeat;
+		background-size: cover;
+		background-position: center;
+		background-attachment: fixed;
+		color: #d4ccb6;
 	}
 </style>

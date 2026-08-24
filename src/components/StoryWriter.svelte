@@ -28,6 +28,15 @@ Na korytarzu stała dziewczyna w czerwonym płaszczu. Miała rozmazany tusz pod 
       addSentence();
     }
   }
+
+  let isFlipped = false;
+
+  function turnPage() {
+    isFlipped = true;
+    setTimeout(() => {
+      isFlipped = false;
+    }, 1500); // revert after animation for demonstration
+  }
 </script>
 
 <div class="book-container">
@@ -48,23 +57,34 @@ Na korytarzu stała dziewczyna w czerwonym płaszczu. Miała rozmazany tusz pod 
       />
     </div>
   </div>
-  <div class="book-page right-page">
-    <div class="watermark"></div>
-    <div class="page-decorations">
-      <span class="page-header">Rozdział I</span>
-      <span class="page-number">2</span>
+
+  <!-- Right page acting as the one that flips -->
+  <div class="book-page right-page" class:flipped={isFlipped}>
+    <div class="page-front">
+      <div class="watermark"></div>
+      <div class="page-decorations">
+        <span class="page-header">Rozdział I</span>
+        <span class="page-number">2</span>
+      </div>
+      <div class="text-content translated">
+        <p class="story-text">{story}</p>
+        <input
+          type="text"
+          bind:value={newSentence}
+          on:keydown={handleKeydown}
+          placeholder="Add the next sentence..."
+          class="inline-input"
+        />
+      </div>
+      <div class="page-curl" title="Następna strona" on:click={turnPage}></div>
     </div>
-    <div class="text-content translated">
-      <p class="story-text">{story}</p>
-      <input
-        type="text"
-        bind:value={newSentence}
-        on:keydown={handleKeydown}
-        placeholder="Add the next sentence..."
-        class="inline-input"
-      />
+    <div class="page-back">
+      <!-- The visible back of the page when turned -->
+      <div class="page-decorations">
+        <span class="page-header">Rozdział I</span>
+        <span class="page-number">3</span>
+      </div>
     </div>
-    <div class="page-curl" title="Następna strona"></div>
   </div>
 </div>
 
@@ -72,7 +92,7 @@ Na korytarzu stała dziewczyna w czerwonym płaszczu. Miała rozmazany tusz pod 
   .book-container {
     display: flex;
     justify-content: center;
-    margin-top: 3rem;
+    margin-top: 1rem;
     perspective: 2000px; /* For 3D effect */
     position: relative;
     transform-style: preserve-3d;
@@ -94,17 +114,27 @@ Na korytarzu stała dziewczyna w czerwonym płaszczu. Miała rozmazany tusz pod 
   .book-page {
     width: 400px;
     height: 600px;
-    background-color: #fcf8ee; /* Warmer book paper */
-    border: 1px solid #d4ccb6;
-    box-shadow: 0 0 15px rgba(0, 0, 0, 0.1);
+    background-color: transparent; /* Changed to transparent for 3D flip */
     box-sizing: border-box;
     position: relative;
     color: #333;
     z-index: 1;
-    overflow: hidden;
+    transform-style: preserve-3d;
   }
 
-  .book-page::before {
+  .left-page {
+    background-color: #fcf8ee;
+    border: 1px solid #d4ccb6;
+    box-shadow: 0 0 15px rgba(0, 0, 0, 0.1);
+    overflow: hidden;
+    border-right: none;
+    border-top-left-radius: 6px;
+    border-bottom-left-radius: 6px;
+    transform-origin: right;
+    transform: rotateY(2deg); /* Flatter open look */
+  }
+
+  .left-page::before {
     content: "";
     position: absolute;
     top: 18px; bottom: 18px;
@@ -112,15 +142,106 @@ Na korytarzu stała dziewczyna w czerwonym płaszczu. Miała rozmazany tusz pod 
     border: 3px double #d4ccb6; /* Stylish frame */
     pointer-events: none;
     z-index: 10;
+    border-right: none;
+    border-radius: 4px 0 0 4px;
   }
 
-  .book-page::after {
+  .left-page::after {
     content: "";
     position: absolute;
     top: 0; bottom: 0;
     width: 35px;
     pointer-events: none;
     z-index: 10;
+    right: 0;
+    background: linear-gradient(to left, rgba(0,0,0,0.08), transparent);
+  }
+
+  .right-page {
+    transform-origin: left;
+    transform: rotateY(-2deg); /* Flatter open look */
+    transition: transform 1.2s cubic-bezier(0.645, 0.045, 0.355, 1);
+    z-index: 5; /* higher z-index to flip over left page */
+  }
+
+  .right-page.flipped {
+    transform: rotateY(-180deg);
+  }
+
+  .page-front,
+  .page-back {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: #fcf8ee;
+    border: 1px solid #d4ccb6;
+    box-shadow: 0 0 15px rgba(0, 0, 0, 0.1);
+    backface-visibility: hidden;
+    overflow: hidden;
+  }
+
+  .page-front {
+    border-left: none;
+    border-top-right-radius: 6px;
+    border-bottom-right-radius: 6px;
+    z-index: 2;
+    transform: rotateY(0deg);
+  }
+
+  .page-back {
+    transform: rotateY(180deg);
+    border-right: none;
+    border-top-left-radius: 6px;
+    border-bottom-left-radius: 6px;
+    z-index: 1;
+  }
+
+  .page-front::before {
+    content: "";
+    position: absolute;
+    top: 18px; bottom: 18px;
+    left: 18px; right: 18px;
+    border: 3px double #d4ccb6;
+    pointer-events: none;
+    z-index: 10;
+    border-left: none;
+    border-radius: 0 4px 4px 0;
+  }
+
+  .page-back::before {
+    content: "";
+    position: absolute;
+    top: 18px; bottom: 18px;
+    left: 18px; right: 18px;
+    border: 3px double #d4ccb6;
+    pointer-events: none;
+    z-index: 10;
+    border-right: none;
+    border-radius: 4px 0 0 4px;
+  }
+
+  .page-front::after {
+    content: "";
+    position: absolute;
+    top: 0; bottom: 0;
+    width: 35px;
+    pointer-events: none;
+    z-index: 10;
+    left: 0;
+    background: linear-gradient(to right, rgba(0,0,0,0.08), transparent);
+  }
+
+  .page-back::after {
+    content: "";
+    position: absolute;
+    top: 0; bottom: 0;
+    width: 35px;
+    pointer-events: none;
+    z-index: 10;
+    right: 0;
+    background: linear-gradient(to left, rgba(0,0,0,0.08), transparent);
   }
 
   .page-decorations {
@@ -135,9 +256,8 @@ Na korytarzu stała dziewczyna w czerwonym płaszczu. Miała rozmazany tusz pod 
     top: 32px;
     width: 100%;
     text-align: center;
-    font-family: 'Georgia', serif;
-    font-style: italic;
-    color: #9c8e7a;
+    font-family: 'Special Elite', 'Courier New', Courier, monospace;
+    color: #8a7a65;
     font-size: 0.8rem;
     letter-spacing: 2px;
     text-transform: uppercase;
@@ -148,8 +268,8 @@ Na korytarzu stała dziewczyna w czerwonym płaszczu. Miała rozmazany tusz pod 
     bottom: 30px;
     width: 100%;
     text-align: center;
-    font-family: 'Georgia', serif;
-    color: #9c8e7a;
+    font-family: 'Special Elite', 'Courier New', Courier, monospace;
+    color: #8a7a65;
     font-size: 0.9rem;
   }
 
@@ -177,7 +297,7 @@ Na korytarzu stała dziewczyna w czerwonym płaszczu. Miała rozmazany tusz pod 
     column-count: 2;
     column-gap: 4rem;
     column-fill: auto;
-    font-family: 'Georgia', serif;
+    font-family: 'Special Elite', 'Courier New', Courier, monospace;
     line-height: 1.7;
     text-align: justify;
     position: relative;
@@ -188,41 +308,7 @@ Na korytarzu stała dziewczyna w czerwonym płaszczu. Miała rozmazany tusz pod 
     transform: translateX(-400px);
   }
 
-  .left-page {
-    border-right: none;
-    border-top-left-radius: 6px;
-    border-bottom-left-radius: 6px;
-    transform-origin: right;
-    transform: rotateY(2deg); /* Flatter open look */
-  }
-
-  .left-page::before {
-    border-right: none;
-    border-radius: 4px 0 0 4px;
-  }
-
-  .left-page::after {
-    right: 0;
-    background: linear-gradient(to left, rgba(0,0,0,0.08), transparent);
-  }
-
-  .right-page {
-    border-left: none;
-    border-top-right-radius: 6px;
-    border-bottom-right-radius: 6px;
-    transform-origin: left;
-    transform: rotateY(-2deg); /* Flatter open look */
-  }
-
-  .right-page::before {
-    border-left: none;
-    border-radius: 0 4px 4px 0;
-  }
-
-  .right-page::after {
-    left: 0;
-    background: linear-gradient(to right, rgba(0,0,0,0.08), transparent);
-  }
+  /* Remove old pseudo-elements and specific page classes that are now handled in page-front/back and left-page directly */
 
   .story-text {
     font-size: 1.1rem;
@@ -239,8 +325,9 @@ Na korytarzu stała dziewczyna w czerwonym płaszczu. Miała rozmazany tusz pod 
     border: none;
     border-bottom: 1px dashed #ccc; /* Underline effect */
     background-color: transparent;
-    font-family: 'Georgia', serif;
+    font-family: 'Special Elite', 'Courier New', Courier, monospace;
     margin-left: 0.5rem; /* Space after the last word */
+    color: #8b4513;
   }
 
   .inline-input:focus {
