@@ -33,17 +33,28 @@ Na korytarzu stała dziewczyna w czerwonym płaszczu. Miała rozmazany tusz pod 
 <div class="book-container">
   <div class="book-cover"></div>
   <div class="book-page left-page">
-    <p class="story-text">{story}</p>
-    <input
-      type="text"
-      bind:value={newSentence}
-      on:keydown={handleKeydown}
-      placeholder="Add the next sentence..."
-      class="inline-input"
-    />
+    <div class="text-content">
+      <p class="story-text">{story}</p>
+      <input
+        type="text"
+        bind:value={newSentence}
+        on:keydown={handleKeydown}
+        placeholder="Add the next sentence..."
+        class="inline-input"
+      />
+    </div>
   </div>
   <div class="book-page right-page">
-    <!-- Right page can be empty or used for other elements if needed -->
+    <div class="text-content translated">
+      <p class="story-text">{story}</p>
+      <input
+        type="text"
+        bind:value={newSentence}
+        on:keydown={handleKeydown}
+        placeholder="Add the next sentence..."
+        class="inline-input"
+      />
+    </div>
   </div>
   <div class="book-spine"></div>
 </div>
@@ -75,13 +86,26 @@ Na korytarzu stała dziewczyna w czerwonym płaszczu. Miała rozmazany tusz pod 
     background-color: #fdfaf6;
     border: 1px solid #d4ccb6;
     box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
-    padding: 2rem;
     box-sizing: border-box;
     position: relative;
-    font-family: 'Georgia', serif;
-    line-height: 1.6;
     color: #333;
     z-index: 1;
+    overflow: hidden;
+  }
+
+  .text-content {
+    width: 800px;
+    height: 100%;
+    padding: 2rem;
+    box-sizing: border-box;
+    column-count: 2;
+    column-gap: 4rem;
+    font-family: 'Georgia', serif;
+    line-height: 1.6;
+  }
+
+  .text-content.translated {
+    transform: translateX(-400px);
   }
 
   .left-page {
@@ -98,9 +122,6 @@ Na korytarzu stała dziewczyna w czerwonym płaszczu. Miała rozmazany tusz pod 
     border-bottom-right-radius: 8px;
     transform-origin: left;
     transform: rotateY(-5deg);
-    display: flex;
-    flex-direction: column;
-    justify-content: flex-start; /* Align content to top */
   }
 
   .book-spine {
