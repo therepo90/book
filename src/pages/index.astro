@@ -1,13 +1,106 @@
 ---
-import Welcome from '../components/Welcome.astro';
-import Counter from '../components/Counter.svelte';
 import Layout from '../layouts/Layout.astro';
-
-// Welcome to Astro! Wondering what to do next? Check out the Astro documentation at https://docs.astro.build
-// Don't want to use any of this? Delete everything in this file, the `assets`, `components`, and `layouts` directories, and start fresh.
+import StoryWriter from '../components/StoryWriter.svelte';
 ---
 
-<Layout>
-	<Welcome />
-	<Counter client:load />
+<Layout title="Book of Internet">
+	<section class="hero">
+		<div class="book-display">
+			<StoryWriter client:load />
+		</div>
+	</section>
 </Layout>
+
+<style>
+	.hero {
+		display: flex;
+		flex-direction: column;
+		align-items: center;
+		justify-content: center;
+		padding: 1rem 1rem;
+		background: transparent;
+	}
+
+	.book-display {
+		max-width: 1000px;
+		margin: 0 auto;
+	}
+
+
+	.faq {
+		padding: 5rem 2rem;
+		max-width: 1200px;
+		margin: 3rem auto;
+		background: linear-gradient(145deg, #ffffff 0%, #f0f4ff 100%);
+		border-radius: 20px;
+		box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
+	}
+
+	.faq h2 {
+		text-align: center;
+		font-size: 3.2rem;
+		margin-bottom: 4rem;
+		background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+		-webkit-background-clip: text;
+		-webkit-text-fill-color: transparent;
+		background-clip: text;
+		font-weight: 800;
+	}
+
+	.faq-container {
+		display: grid;
+		grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+		gap: 2.5rem;
+	}
+
+	.faq-item {
+		background: linear-gradient(145deg, #ffffff 0%, #fafbff 100%);
+		border-radius: 15px;
+		padding: 2.5rem;
+		box-shadow: 0 5px 20px rgba(102, 126, 234, 0.1);
+		border: 2px solid transparent;
+		transition: all 0.3s ease;
+		position: relative;
+		overflow: hidden;
+	}
+
+	.faq-item::before {
+		content: '';
+		position: absolute;
+		top: 0;
+		left: 0;
+		right: 0;
+		height: 4px;
+		background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+		transform: scaleX(0);
+		transition: transform 0.3s ease;
+	}
+
+	.faq-item:hover {
+		transform: translateY(-8px);
+		box-shadow: 0 10px 35px rgba(102, 126, 234, 0.25);
+		border-color: rgba(102, 126, 234, 0.3);
+	}
+
+	.faq-item:hover::before {
+		transform: scaleX(1);
+	}
+
+	.faq-item h3 {
+		font-size: 1.7rem;
+		margin-top: 0;
+		margin-bottom: 1.2rem;
+		background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+		-webkit-background-clip: text;
+		-webkit-text-fill-color: transparent;
+		background-clip: text;
+		font-weight: 700;
+	}
+
+	.faq-item p {
+		font-size: 1.1rem;
+		color: #4a5568;
+		line-height: 1.8;
+		margin: 0;
+	}
+</style>
