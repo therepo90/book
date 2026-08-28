@@ -71,34 +71,49 @@ Nie miałem apteczki.
   let pageOffset = $state(0);
   let isFlipped = $state(true);
   let pageTransition = $state(true);
+  let turning = $state(false);
 
   async function turnNext() {
+    if (turning) return;
     if (isFlipped) {
+      turning = true;
       pageTransition = false;
       isFlipped = false;
       pageOffset += 2;
       await tick();
-      setTimeout(() => {
-        pageTransition = true;
-        isFlipped = true;
-      }, 20);
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          pageTransition = true;
+          isFlipped = true;
+          setTimeout(() => { turning = false; }, 1200);
+        });
+      });
     } else {
+      turning = true;
       isFlipped = true;
+      setTimeout(() => { turning = false; }, 1200);
     }
   }
 
   async function turnBack() {
+    if (turning) return;
     if (!isFlipped && pageOffset > 0) {
+      turning = true;
       pageTransition = false;
       isFlipped = true;
       pageOffset -= 2;
       await tick();
-      setTimeout(() => {
-        pageTransition = true;
-        isFlipped = false;
-      }, 20);
+      requestAnimationFrame(() => {
+        requestAnimationFrame(() => {
+          pageTransition = true;
+          isFlipped = false;
+          setTimeout(() => { turning = false; }, 1200);
+        });
+      });
     } else if (isFlipped) {
+      turning = true;
       isFlipped = false;
+      setTimeout(() => { turning = false; }, 1200);
     }
   }
 </script>
@@ -236,7 +251,7 @@ Nie miałem apteczki.
     position: absolute;
     top: 0; bottom: 0;
     width: 35px;
-    pointer-events: none;
+    pointer-events: none !important;
     z-index: 10;
     right: 0;
     background: linear-gradient(to left, rgba(0,0,0,0.08), transparent);
@@ -427,6 +442,7 @@ Nie miałem apteczki.
     background: linear-gradient(135deg, transparent 50%, #dcd1ba 50%);
     cursor: pointer;
     transition: all 0.3s ease;
+    pointer-events: auto !important;
   }
 
   .page-curl.left-curl {
