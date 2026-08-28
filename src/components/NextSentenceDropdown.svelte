@@ -5,6 +5,7 @@
 
   let showOptions = false;
   let newSentence = "";
+  let markerNode;
 
   const predefinedSentences = [
     "Zapaliłem papierosa i spojrzałem na jej ubłocone buty.",
@@ -26,13 +27,46 @@
       addSentenceToStory(newSentence);
     }
   }
+
+  function portal(node) {
+    document.body.appendChild(node);
+    node.style.position = 'absolute';
+    node.style.zIndex = '99999';
+
+    function updatePosition() {
+      if (!markerNode) return;
+      const rect = markerNode.getBoundingClientRect();
+      const scrollY = window.scrollY || document.documentElement.scrollTop;
+      const scrollX = window.scrollX || document.documentElement.scrollLeft;
+
+      node.style.top = `${rect.top + scrollY - node.offsetHeight - 5}px`;
+      node.style.left = `${rect.left + scrollX + 8}px`; // +8px dodaje margines od ostatniego słowa
+    }
+
+    requestAnimationFrame(updatePosition);
+    setTimeout(updatePosition, 10);
+
+    window.addEventListener('resize', updatePosition);
+    window.addEventListener('scroll', updatePosition, true);
+
+    return {
+      update: updatePosition,
+      destroy() {
+        window.removeEventListener('resize', updatePosition);
+        window.removeEventListener('scroll', updatePosition, true);
+        if (node.parentNode) {
+          node.parentNode.removeChild(node);
+        }
+      }
+    };
+  }
 </script>
 
 {#if !showOptions}
   <button class="inline-button" on:click={() => showOptions = true}>Add the next sentence...</button>
 {:else}
-  <div class="options-wrapper">
-    <div class="options-dropdown">
+  <div class="options-wrapper" style="display:inline-block; width:0; height:0; position:relative;" bind:this={markerNode}>
+    <div class="options-dropdown" use:portal>
       {#each predefinedSentences as sentence}
         <button class="option-btn" on:click={() => addSentenceToStory(sentence)}>{sentence}</button>
       {/each}
@@ -75,18 +109,16 @@
   }
 
   .options-dropdown {
-    position: absolute;
-    left: 0;
-    top: 1rem;
-    width: 80%;
-    min-width: 250px;
-    margin-left: 0.5rem;
-    padding: 0.5rem;
+    width: max-content; /* Lepsze skalowanie szerokości tekstu */
+    max-width: 380px;
+    min-width: 320px;
+    padding: 0.8rem;
     border: 1px solid #ccc;
     border-radius: 6px;
     background-color: #fcf8ee;
-    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
-    z-index: 100;
+    box-shadow: 0 -4px 15px rgba(0, 0, 0, 0.2);
+    z-index: 10000;
+    font-family: 'Special Elite', 'Courier New', Courier, monospace;
   }
 
   .option-btn {
@@ -94,14 +126,16 @@
     width: 100%;
     text-align: left;
     padding: 0.4rem;
-    margin-bottom: 0.3rem;
-    font-size: 1rem;
+    margin-bottom: 0.5rem;
+    font-size: 1.1rem; /* Zwiększony font */
     font-family: 'Special Elite', 'Courier New', Courier, monospace;
     border: none;
     background: transparent;
     color: #444;
     cursor: pointer;
     border-bottom: 1px dashed transparent;
+    white-space: normal; /* Pozwala na zawijanie wierszy guzików dla wyświetlenia w całości */
+    line-height: 1.4;
   }
 
   .option-btn:hover {
@@ -130,8 +164,9 @@
 
   .custom-input {
     display: block;
-    width: calc(100% - 1.2rem);
-    margin-top: 0.5rem;
+    width: 100%;
+    box-sizing: border-box;
+    margin-top: 0.8rem;
     margin-left: 0;
   }
 </style>
