@@ -1,27 +1,13 @@
-<script>
+<script lang="ts">
+  import { setContext } from 'svelte';
+  import { apiServiceKey, DefaultApiService } from '../api';
   import NextSentenceDropdown from './NextSentenceDropdown.svelte';
 
-  let story = `
-  Miałem trzydzieści siedem dolarów, pustą lodówkę i kobietę, która od dwóch dni nie odbierała telefonu.
+  // Wstrzykiwanie zależności (Dependency Injection z wykorzystaniem setContext)
+  setContext(apiServiceKey, new DefaultApiService());
 
-O ósmej rano ktoś zapukał do drzwi.
-
-Nie spodziewałem się nikogo. Ludzie zwykle pukają, kiedy czegoś chcą. Pieniędzy, podpisu albo kłopotów.
-Tego dnia miałem tylko trzydzieści siedem dolarów, więc zostały mi kłopoty.
-
-Otworzyłem. Na korytarzu stała dziewczyna w czerwonym płaszczu. Miała rozmazany tusz pod oczami i krew na lewej dłoni.
-— Jesteś Michał? — zapytała.
-
-Pokiwałem głową, choć miałem ochotę zamknąć jej drzwi przed nosem. Znałem ten typ.
-Kłopoty wypisane na twarzy, a na imię miała prawdopodobnie "Dlaczego ja?".
-— Musisz mi pomóc — powiedziała, opierając się o framugę. — Zabili go.
-
-Nie zapytałem kogo. Zamiast tego spojrzałem na jej dłoń. Krew była świeża, wciąż błyszczała w świetle słabej żarówki.
-Wciągnąłem ją do środka i zatrzasnąłem drzwi, upewniając się, że nikt z sąsiadów nie patrzył.
-Zasłony były zaciągnięte od tygodnia, w mieszkaniu pachniało starym kurzem i tanim bourbonem.
-— Czego ode mnie chcesz? — zapytałem, idąc powoli do kuchni, żeby znaleźć jakąś szmatę do opatrzenia jej dłoni.
-Nie miałem apteczki. Moja apteczka składała się z taśmy izolacyjnej i resztki wódki.
-
+  /*
+  *
 Opowiedziała mi historię, w którą bym nie uwierzył, gdyby nie ta krew na płaszczu.
 Mówiła o zaginionych przesyłkach, facetach w garniturach, którzy nie zdejmują okularów przeciwsłonecznych nawet po zmroku.
 I o teczce, którą ktoś ukrył na dworcu głównym w schowku numer 404. Typowa tania sensacja, jak z filmów na zdartych kasetach VHS.
@@ -52,17 +38,37 @@ Wysiadłem z samochodu i poczułem zapach przemokniętego popiołu, rdzy i strac
 Zrobiłem trzy kroki w stronę schowków. I wtedy usłyszałem ten charakterystyczny, lodowaty w dotyku dźwięk.
 Trzask odciąganego kurka rewolweru zza moich pleców.
 — Połóż ręce na głowie — powiedział szorstki głos — i obróć się bardzo, ale to bardzo powoli.
-Zawsze wiedziałem, że wpakuję się przez nią w niezłe bagno.
-  `;
+Zawsze wiedziałem, że wpakuję się przez nią w niezłe bagno.*/
+  // Zmienne oparte o Svelte 5 Runes ($state)
+  let story = $state(`
+  Miałem trzydzieści siedem dolarów, pustą lodówkę i kobietę, która od dwóch dni nie odbierała telefonu.
 
-  function handleAddSentence(event) {
-    const text = event.detail;
+O ósmej rano ktoś zapukał do drzwi.
+
+Nie spodziewałem się nikogo. Ludzie zwykle pukają, kiedy czegoś chcą. Pieniędzy, podpisu albo kłopotów.
+Tego dnia miałem tylko trzydzieści siedem dolarów, więc zostały mi kłopoty.
+
+Otworzyłem. Na korytarzu stała dziewczyna w czerwonym płaszczu. Miała rozmazany tusz pod oczami i krew na lewej dłoni.
+— Jesteś Michał? — zapytała.
+
+Pokiwałem głową, choć miałem ochotę zamknąć jej drzwi przed nosem. Znałem ten typ.
+Kłopoty wypisane na twarzy, a na imię miała prawdopodobnie "Dlaczego ja?".
+— Musisz mi pomóc — powiedziała, opierając się o framugę. — Zabili go.
+
+Nie zapytałem kogo. Zamiast tego spojrzałem na jej dłoń. Krew była świeża, wciąż błyszczała w świetle słabej żarówki.
+Wciągnąłem ją do środka i zatrzasnąłem drzwi, upewniając się, że nikt z sąsiadów nie patrzył.
+Zasłony były zaciągnięte od tygodnia, w mieszkaniu pachniało starym kurzem i tanim bourbonem.
+— Czego ode mnie chcesz? — zapytałem, idąc powoli do kuchni, żeby znaleźć jakąś szmatę do opatrzenia jej dłoni.
+Nie miałem apteczki.
+  `);
+
+  function handleAddSentence(text: string) {
     if (text) {
       story += " " + text;
     }
   }
 
-  let isFlipped = false;
+  let isFlipped = $state(true);
 
   function turnNext() {
     isFlipped = true;
@@ -82,13 +88,13 @@ Zawsze wiedziałem, że wpakuję się przez nią w niezłe bagno.
     </div>
     <div class="text-content">
       <p class="story-text">{story}</p>
-      <NextSentenceDropdown on:addSentence={handleAddSentence} />
+      <NextSentenceDropdown addSentence={handleAddSentence} />
     </div>
   </div>
 
-  <div class="right-pages-container" style="position:relative; width:400px; height:600px; transform-style: preserve-3d; z-index: 5;">
+  <div class="right-pages-container" style="position:relative; width:400px; height:600px; transform-style: preserve-3d; z-index: 5; pointer-events: none;">
     <!-- Page 4 acting as the static background right page -->
-    <div class="book-page right-page-static" style="position:absolute; top:0; left:0; width:100%; height:100%; z-index:1; transform: translateZ(-2px);">
+    <div class="book-page right-page-static" style="position:absolute; top:0; left:0; width:100%; height:100%; z-index:1; transform: translateZ(0); pointer-events: auto;">
       <div class="page-front" style="border-left:none;">
         <div class="page-decorations">
           <span class="page-header">Rozdział I</span>
@@ -96,13 +102,13 @@ Zawsze wiedziałem, że wpakuję się przez nią w niezłe bagno.
         </div>
         <div class="text-content translated-3">
           <p class="story-text">{story}</p>
-          <NextSentenceDropdown on:addSentence={handleAddSentence} />
+          <NextSentenceDropdown addSentence={handleAddSentence} />
         </div>
       </div>
     </div>
 
     <!-- Right page acting as the one that flips (Pages 2 and 3) -->
-    <div class="book-page right-page" class:flipped={isFlipped} style="position:absolute; top:0; left:0; width:100%; height:100%; z-index:5;">
+    <div class="book-page right-page" class:flipped={isFlipped} style="position:absolute; top:0; left:0; width:100%; height:100%; z-index:5; pointer-events: auto;">
       <div class="page-front">
         <div class="watermark"></div>
         <div class="page-decorations">
@@ -111,9 +117,9 @@ Zawsze wiedziałem, że wpakuję się przez nią w niezłe bagno.
         </div>
         <div class="text-content translated-1">
           <p class="story-text">{story}</p>
-          <NextSentenceDropdown on:addSentence={handleAddSentence} />
+          <NextSentenceDropdown addSentence={handleAddSentence} />
         </div>
-        <div class="page-curl" title="Następna strona" on:click={turnNext}></div>
+        <div class="page-curl" title="Następna strona" onclick={turnNext}></div>
       </div>
       <div class="page-back">
         <!-- The visible back of the page when turned -->
@@ -123,9 +129,9 @@ Zawsze wiedziałem, że wpakuję się przez nią w niezłe bagno.
         </div>
         <div class="text-content translated-2">
           <p class="story-text">{story}</p>
-          <NextSentenceDropdown on:addSentence={handleAddSentence} />
+          <NextSentenceDropdown addSentence={handleAddSentence} />
         </div>
-        <div class="page-curl left-curl" title="Poprzednia strona" on:click={turnBack}></div>
+        <div class="page-curl left-curl" title="Poprzednia strona" onclick={turnBack}></div>
       </div>
     </div>
   </div>
@@ -163,6 +169,7 @@ Zawsze wiedziałem, że wpakuję się przez nią w niezłe bagno.
     color: #333;
     z-index: 1;
     transform-style: preserve-3d;
+    pointer-events: auto;
   }
 
   .left-page {
@@ -211,6 +218,19 @@ Zawsze wiedziałem, że wpakuję się przez nią w niezłe bagno.
   .right-page.flipped {
     transform: rotateY(-180deg);
     z-index: 10;
+    pointer-events: none !important;
+  }
+
+  .right-page.flipped .page-back {
+    pointer-events: auto !important;
+  }
+
+  .right-page:not(.flipped) .page-front {
+    pointer-events: auto !important;
+  }
+
+  .right-page:not(.flipped) .page-back {
+    pointer-events: none !important;
   }
 
   .page-front,
@@ -347,6 +367,7 @@ Zawsze wiedziałem, że wpakuję się przez nią w niezłe bagno.
     text-align: justify;
     position: relative;
     z-index: 20;
+    pointer-events: auto;
   }
 
   .text-content.translated-1 {

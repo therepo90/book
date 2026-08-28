@@ -1,34 +1,49 @@
-<script>
-  import { createEventDispatcher } from 'svelte';
+<script lang="ts">
+  import { getContext } from 'svelte';
+  import { apiServiceKey, type ApiService } from '../api.ts';
 
-  const dispatch = createEventDispatcher();
+  let { addSentence } = $props<{ addSentence: (text: string) => void }>();
 
-  let showOptions = false;
-  let newSentence = "";
-  let markerNode;
+  let showOptions = $state(false);
+  let newSentence = $state("");
+  let markerNode = $state<HTMLElement | null>(null);
 
-  const predefinedSentences = [
-    "Zapaliłem papierosa i spojrzałem na jej ubłocone buty.",
-    "Wiedziałem, że to kłamstwo, ale brzmiało wystarczająco dobrze.",
-    "Miała głos jak popękane szkło."
-  ];
+  let predefinedSentences = $state<string[]>([]);
+  let isLoading = $state(false);
 
-  function addSentenceToStory(text) {
+  const apiService = getContext<ApiService>(apiServiceKey);
+
+  async function openOptions() {
+    console.log("Button clicked! opening options...");
+    showOptions = true;
+    if (predefinedSentences.length === 0) {
+      isLoading = true;
+      try {
+        predefinedSentences = await apiService.getNextSentences();
+      } catch (e) {
+        console.error("Błąd podczas pobierania zdań:", e);
+      } finally {
+        isLoading = false;
+      }
+    }
+  }
+
+  function addSentenceToStory(text: string) {
     if (text && text.trim() !== "") {
-      dispatch('addSentence', text.trim());
+      addSentence(text.trim());
       newSentence = "";
       showOptions = false;
     }
   }
 
-  function handleKeydown(event) {
+  function handleKeydown(event: KeyboardEvent) {
     if (event.key === "Enter") {
       event.preventDefault();
       addSentenceToStory(newSentence);
     }
   }
 
-  function portal(node) {
+  function portal(node: HTMLElement) {
     document.body.appendChild(node);
     node.style.position = 'absolute';
     node.style.zIndex = '99999';
@@ -63,19 +78,24 @@
 </script>
 
 {#if !showOptions}
-  <button class="inline-button" on:click={() => showOptions = true}>Add the next sentence...</button>
+  <button class="inline-button" onclick={openOptions}>Add the next sentence...</button>
 {:else}
   <div class="options-wrapper" style="display:inline-block; width:0; height:0; position:relative;" bind:this={markerNode}>
     <div class="options-dropdown" use:portal>
-      {#each predefinedSentences as sentence}
-        <button class="option-btn" on:click={() => addSentenceToStory(sentence)}>{sentence}</button>
-      {/each}
+      {#if isLoading}
+        <div class="loading-state">Pobieranie opcji...</div>
+      {:else}
+        {#each predefinedSentences as sentence}
+          <button class="option-btn" onclick={() => addSentenceToStory(sentence)}>{sentence}</button>
+        {/each}
+      {/if}
       <input
         type="text"
         bind:value={newSentence}
-        on:keydown={handleKeydown}
+        onkeydown={handleKeydown}
         placeholder="Wpisz swoje zdanie..."
         class="inline-input custom-input"
+        disabled={isLoading}
       />
     </div>
   </div>
@@ -94,6 +114,9 @@
     cursor: pointer;
     border-radius: 4px;
     vertical-align: baseline;
+    position: relative;
+    z-index: 50;
+    pointer-events: auto;
   }
 
   .inline-button:hover {
@@ -141,6 +164,15 @@
   .option-btn:hover {
     color: #8b4513;
     border-color: #8b4513;
+  }
+
+  .loading-state {
+    font-size: 1rem;
+    font-family: 'Special Elite', 'Courier New', Courier, monospace;
+    color: #777;
+    margin-bottom: 0.8rem;
+    font-style: italic;
+    text-align: center;
   }
 
   .inline-input {
