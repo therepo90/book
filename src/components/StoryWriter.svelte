@@ -6,14 +6,53 @@
 
 O ósmej rano ktoś zapukał do drzwi.
 
-Nie spodziewałem się nikogo. Ludzie zwykle pukają, kiedy czegoś chcą. Pieniędzy, podpisu albo kłopotów. Tego dnia miałem tylko trzydzieści siedem dolarów, więc zostały mi kłopoty.
+Nie spodziewałem się nikogo. Ludzie zwykle pukają, kiedy czegoś chcą. Pieniędzy, podpisu albo kłopotów.
+Tego dnia miałem tylko trzydzieści siedem dolarów, więc zostały mi kłopoty.
 
-Otworzyłem.
-
-Na korytarzu stała dziewczyna w czerwonym płaszczu. Miała rozmazany tusz pod oczami i krew na lewej dłoni.
-
+Otworzyłem. Na korytarzu stała dziewczyna w czerwonym płaszczu. Miała rozmazany tusz pod oczami i krew na lewej dłoni.
 — Jesteś Michał? — zapytała.
 
+Pokiwałem głową, choć miałem ochotę zamknąć jej drzwi przed nosem. Znałem ten typ.
+Kłopoty wypisane na twarzy, a na imię miała prawdopodobnie "Dlaczego ja?".
+— Musisz mi pomóc — powiedziała, opierając się o framugę. — Zabili go.
+
+Nie zapytałem kogo. Zamiast tego spojrzałem na jej dłoń. Krew była świeża, wciąż błyszczała w świetle słabej żarówki.
+Wciągnąłem ją do środka i zatrzasnąłem drzwi, upewniając się, że nikt z sąsiadów nie patrzył.
+Zasłony były zaciągnięte od tygodnia, w mieszkaniu pachniało starym kurzem i tanim bourbonem.
+— Czego ode mnie chcesz? — zapytałem, idąc powoli do kuchni, żeby znaleźć jakąś szmatę do opatrzenia jej dłoni.
+Nie miałem apteczki. Moja apteczka składała się z taśmy izolacyjnej i resztki wódki.
+
+Opowiedziała mi historię, w którą bym nie uwierzył, gdyby nie ta krew na płaszczu.
+Mówiła o zaginionych przesyłkach, facetach w garniturach, którzy nie zdejmują okularów przeciwsłonecznych nawet po zmroku.
+I o teczce, którą ktoś ukrył na dworcu głównym w schowku numer 404. Typowa tania sensacja, jak z filmów na zdartych kasetach VHS.
+Problem polegał na tym, że ja nie byłem bohaterem filmowym. Byłem zaledwie facetem z trzydziestoma siedmioma dolarami w kieszeni.
+
+— Mam zapłacić czynsz do środy — westchnąłem, podając jej wilgotny ręcznik. — Jeśli w to wejdę, ryzykuję znacznie więcej niż eksmisję i połamane żebra.
+Sięgnęła do kieszeni swojego czerwonego płaszcza, krzywiąc się przy tym z bólu, i wyjęła gruby plik stukilowych banknotów, ciasno spiętych gumką.
+Rzuciła je na mój porysowany, drewniany stół. Dźwięk uderzenia o blat był ciężki i obiecujący.
+— Tu jest zaliczka — powiedziała cicho, zaciskając prowizoryczny opatrunek. — Resztę dostaniesz, kiedy znajdziemy tę pieprzoną teczkę, zanim oni ją dorwą.
+
+Spojrzałem na pieniądze. Potem na moją pustą lodówkę. Wtedy jeszcze raz na nią.
+Jej oczy miały ten zdesperowany błysk, który kazał przypuszczać, że nie zawaha się pociągnąć mnie za sobą na samo dno.
+Wziąłem do ręki wilgotną gumkę od pliku i westchnąłem ciężko.
+Deszcz zaczął bębnić o brudne szyby mojego mieszkania.
+Włożyłem płaszcz i wziąłem rewolwer, którego nie używałem od zeszłej zimy. Ważył w dłoni więcej niż pamiętałem.
+Zeszliśmy po stromych, skrzypiących schodach na parking. Moje stare auto odpaliło dopiero za trzecim razem, dławiąc się i kaszląc dymem jak gruźlik.
+
+— Jak tu trafiłaś? — zapytałem, wrzucając jedynkę. — Nie figuruję w książkach telefonicznych w dziale "ratowanie zdesperowanych panienek".
+Spojrzała przez zaparowaną szybę na neon miejscowego motelu, który od miesięcy mrugał tylko połową liter.
+— Ktoś wspominał, że jesteś tani, dyskretny i nie zadajesz zbędnych pytań, dopóki czek się zgadza.
+Zaśmiałem się krótko pod nosem. Była w tym odrobina brutalnej prawdy. Może i zaniżyłem zbytnio stawkę.
+Jechaliśmy pustymi ulicami, na których panował jedynie zmierzch i odbite w kałużach światła latarni.
+Skręciłem w aleję prowadzącą wprost pod wiadukt kolejowy.
+
+Tam, za zardzewiałym płotem, stały stare szafki dworcowe. Część z nich była zmasakrowana łomami od czasów wielkiego strajku pocztowców w latach siedemdziesiątych.
+Wskazała ręką stary panel ze skrytkami. W rogu majaczył zniszczony, porysowany numer 404.
+Wysiadłem z samochodu i poczułem zapach przemokniętego popiołu, rdzy i strachu.
+Zrobiłem trzy kroki w stronę schowków. I wtedy usłyszałem ten charakterystyczny, lodowaty w dotyku dźwięk.
+Trzask odciąganego kurka rewolweru zza moich pleców.
+— Połóż ręce na głowie — powiedział szorstki głos — i obróć się bardzo, ale to bardzo powoli.
+Zawsze wiedziałem, że wpakuję się przez nią w niezłe bagno.
   `;
 
   function handleAddSentence(event) {
@@ -25,11 +64,12 @@ Na korytarzu stała dziewczyna w czerwonym płaszczu. Miała rozmazany tusz pod 
 
   let isFlipped = false;
 
-  function turnPage() {
+  function turnNext() {
     isFlipped = true;
-    setTimeout(() => {
-      isFlipped = false;
-    }, 1500); // revert after animation for demonstration
+  }
+
+  function turnBack() {
+    isFlipped = false;
   }
 </script>
 
@@ -46,25 +86,46 @@ Na korytarzu stała dziewczyna w czerwonym płaszczu. Miała rozmazany tusz pod 
     </div>
   </div>
 
-  <!-- Right page acting as the one that flips -->
-  <div class="book-page right-page" class:flipped={isFlipped}>
-    <div class="page-front">
-      <div class="watermark"></div>
-      <div class="page-decorations">
-        <span class="page-header">Rozdział I</span>
-        <span class="page-number">2</span>
+  <div class="right-pages-container" style="position:relative; width:400px; height:600px; transform-style: preserve-3d; z-index: 5;">
+    <!-- Page 4 acting as the static background right page -->
+    <div class="book-page right-page-static" style="position:absolute; top:0; left:0; width:100%; height:100%; z-index:1; transform: translateZ(-2px);">
+      <div class="page-front" style="border-left:none;">
+        <div class="page-decorations">
+          <span class="page-header">Rozdział I</span>
+          <span class="page-number">4</span>
+        </div>
+        <div class="text-content translated-3">
+          <p class="story-text">{story}</p>
+          <NextSentenceDropdown on:addSentence={handleAddSentence} />
+        </div>
       </div>
-      <div class="text-content translated">
-        <p class="story-text">{story}</p>
-        <NextSentenceDropdown on:addSentence={handleAddSentence} />
-      </div>
-      <div class="page-curl" title="Następna strona" on:click={turnPage}></div>
     </div>
-    <div class="page-back">
-      <!-- The visible back of the page when turned -->
-      <div class="page-decorations">
-        <span class="page-header">Rozdział I</span>
-        <span class="page-number">3</span>
+
+    <!-- Right page acting as the one that flips (Pages 2 and 3) -->
+    <div class="book-page right-page" class:flipped={isFlipped} style="position:absolute; top:0; left:0; width:100%; height:100%; z-index:5;">
+      <div class="page-front">
+        <div class="watermark"></div>
+        <div class="page-decorations">
+          <span class="page-header">Rozdział I</span>
+          <span class="page-number">2</span>
+        </div>
+        <div class="text-content translated-1">
+          <p class="story-text">{story}</p>
+          <NextSentenceDropdown on:addSentence={handleAddSentence} />
+        </div>
+        <div class="page-curl" title="Następna strona" on:click={turnNext}></div>
+      </div>
+      <div class="page-back">
+        <!-- The visible back of the page when turned -->
+        <div class="page-decorations">
+          <span class="page-header">Rozdział I</span>
+          <span class="page-number">3</span>
+        </div>
+        <div class="text-content translated-2">
+          <p class="story-text">{story}</p>
+          <NextSentenceDropdown on:addSentence={handleAddSentence} />
+        </div>
+        <div class="page-curl left-curl" title="Poprzednia strona" on:click={turnBack}></div>
       </div>
     </div>
   </div>
@@ -113,7 +174,8 @@ Na korytarzu stała dziewczyna w czerwonym płaszczu. Miała rozmazany tusz pod 
     border-top-left-radius: 6px;
     border-bottom-left-radius: 6px;
     transform-origin: right;
-    transform: rotateY(2deg); /* Flatter open look */
+    transform: translateZ(-1px); /* Slight offset backwards to prevent z-fighting when page turns */
+    z-index: 1;
   }
 
   .left-page::before {
@@ -141,13 +203,14 @@ Na korytarzu stała dziewczyna w czerwonym płaszczu. Miała rozmazany tusz pod 
 
   .right-page {
     transform-origin: left;
-    transform: rotateY(-2deg); /* Flatter open look */
+    transform: rotateY(0deg); /* No angle to prevent z-fighting */
     transition: transform 1.2s cubic-bezier(0.645, 0.045, 0.355, 1);
     z-index: 5; /* higher z-index to flip over left page */
   }
 
   .right-page.flipped {
     transform: rotateY(-180deg);
+    z-index: 10;
   }
 
   .page-front,
@@ -272,12 +335,12 @@ Na korytarzu stała dziewczyna w czerwonym płaszczu. Miała rozmazany tusz pod 
   }
 
   .text-content {
-    width: 800px;
+    width: 1600px;
     height: 100%;
-    padding: 6rem 3.5rem 5rem 3.5rem; /* Larger margins for headers and text */
+    padding: 6rem 56px 5rem 56px;
     box-sizing: border-box;
-    column-count: 2;
-    column-gap: 4rem;
+    column-width: 288px;
+    column-gap: 112px;
     column-fill: auto;
     font-family: 'Special Elite', 'Courier New', Courier, monospace;
     line-height: 1.7;
@@ -286,8 +349,16 @@ Na korytarzu stała dziewczyna w czerwonym płaszczu. Miała rozmazany tusz pod 
     z-index: 20;
   }
 
-  .text-content.translated {
+  .text-content.translated-1 {
     transform: translateX(-400px);
+  }
+
+  .text-content.translated-2 {
+    transform: translateX(-800px);
+  }
+
+  .text-content.translated-3 {
+    transform: translateX(-1200px);
   }
 
   /* Remove old pseudo-elements and specific page classes that are now handled in page-front/back and left-page directly */
@@ -296,93 +367,6 @@ Na korytarzu stała dziewczyna w czerwonym płaszczu. Miała rozmazany tusz pod 
     font-size: 1.1rem;
     white-space: pre-wrap;
     display: inline;
-  }
-
-  .inline-button {
-    display: inline-block;
-    padding: 0.2rem 0.5rem;
-    font-size: 1.1rem;
-    border: 1px dashed #ccc;
-    background-color: transparent;
-    font-family: 'Special Elite', 'Courier New', Courier, monospace;
-    margin-left: 0.5rem;
-    color: #8b4513;
-    cursor: pointer;
-    border-radius: 4px;
-    vertical-align: baseline;
-  }
-
-  .inline-button:hover {
-    border-color: #8b4513;
-  }
-
-  .options-wrapper {
-    display: inline-block;
-    position: relative;
-    width: 0;
-    height: 0;
-    vertical-align: baseline;
-  }
-
-  .options-dropdown {
-    position: absolute;
-    left: 0;
-    top: 1rem;
-    width: 80%;
-    min-width: 250px;
-    margin-left: 0.5rem;
-    padding: 0.5rem;
-    border: 1px solid #ccc;
-    border-radius: 6px;
-    background-color: #fcf8ee;
-    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
-    z-index: 100;
-  }
-
-  .option-btn {
-    display: block;
-    width: 100%;
-    text-align: left;
-    padding: 0.4rem;
-    margin-bottom: 0.3rem;
-    font-size: 1rem;
-    font-family: 'Special Elite', 'Courier New', Courier, monospace;
-    border: none;
-    background: transparent;
-    color: #444;
-    cursor: pointer;
-    border-bottom: 1px dashed transparent;
-  }
-
-  .option-btn:hover {
-    color: #8b4513;
-    border-color: #8b4513;
-  }
-
-  .inline-input {
-    display: inline-block;
-    width: auto; /* Adjust width as needed */
-    min-width: 200px;
-    padding: 0.4rem 0.6rem;
-    font-size: 1.1rem;
-    border: none;
-    border-bottom: 1px dashed #ccc; /* Underline effect */
-    background-color: transparent;
-    font-family: 'Special Elite', 'Courier New', Courier, monospace;
-    margin-left: 0.5rem; /* Space after the last word */
-    color: #8b4513;
-  }
-
-  .inline-input:focus {
-    outline: none;
-    border-bottom: 1px dashed #8b4513;
-  }
-
-  .custom-input {
-    display: block;
-    width: calc(100% - 1.2rem);
-    margin-top: 0.5rem;
-    margin-left: 0;
   }
 
   .page-curl {
@@ -395,6 +379,12 @@ Na korytarzu stała dziewczyna w czerwonym płaszczu. Miała rozmazany tusz pod 
     background: linear-gradient(135deg, transparent 50%, #dcd1ba 50%);
     cursor: pointer;
     transition: all 0.3s ease;
+  }
+
+  .page-curl.left-curl {
+    right: auto;
+    left: 0;
+    background: linear-gradient(-135deg, transparent 50%, #dcd1ba 50%);
   }
 
   .page-curl:hover {
@@ -412,6 +402,12 @@ Na korytarzu stała dziewczyna w czerwonym płaszczu. Miała rozmazany tusz pod 
     background: linear-gradient(135deg, #fff7e6 0%, #e3d5b8 100%);
     clip-path: polygon(0 0, 100% 0, 0 100%);
     filter: drop-shadow(3px 3px 4px rgba(0, 0, 0, 0.4));
+  }
+
+  .page-curl.left-curl::after {
+    background: linear-gradient(-135deg, #fff7e6 0%, #e3d5b8 100%);
+    clip-path: polygon(0 0, 100% 0, 100% 100%);
+    filter: drop-shadow(-3px 3px 4px rgba(0, 0, 0, 0.4));
   }
 
   /* Buttons styling was here, removed to allow new interaction mechanics */
