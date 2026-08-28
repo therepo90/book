@@ -1,4 +1,6 @@
 <script>
+  import NextSentenceDropdown from './NextSentenceDropdown.svelte';
+
   let story = `
   Miałem trzydzieści siedem dolarów, pustą lodówkę i kobietę, która od dwóch dni nie odbierała telefonu.
 
@@ -13,19 +15,11 @@ Na korytarzu stała dziewczyna w czerwonym płaszczu. Miała rozmazany tusz pod 
 — Jesteś Michał? — zapytała.
 
   `;
-  let newSentence = "";
 
-  function addSentence() {
-    if (newSentence.trim() !== "") {
-      story += " " + newSentence.trim();
-      newSentence = ""; // Clear the input field
-    }
-  }
-
-  function handleKeydown(event) {
-    if (event.key === "Enter") {
-      event.preventDefault();
-      addSentence();
+  function handleAddSentence(event) {
+    const text = event.detail;
+    if (text) {
+      story += " " + text;
     }
   }
 
@@ -48,13 +42,7 @@ Na korytarzu stała dziewczyna w czerwonym płaszczu. Miała rozmazany tusz pod 
     </div>
     <div class="text-content">
       <p class="story-text">{story}</p>
-      <input
-        type="text"
-        bind:value={newSentence}
-        on:keydown={handleKeydown}
-        placeholder="Add the next sentence..."
-        class="inline-input"
-      />
+      <NextSentenceDropdown on:addSentence={handleAddSentence} />
     </div>
   </div>
 
@@ -68,13 +56,7 @@ Na korytarzu stała dziewczyna w czerwonym płaszczu. Miała rozmazany tusz pod 
       </div>
       <div class="text-content translated">
         <p class="story-text">{story}</p>
-        <input
-          type="text"
-          bind:value={newSentence}
-          on:keydown={handleKeydown}
-          placeholder="Add the next sentence..."
-          class="inline-input"
-        />
+        <NextSentenceDropdown on:addSentence={handleAddSentence} />
       </div>
       <div class="page-curl" title="Następna strona" on:click={turnPage}></div>
     </div>
@@ -316,6 +298,67 @@ Na korytarzu stała dziewczyna w czerwonym płaszczu. Miała rozmazany tusz pod 
     display: inline;
   }
 
+  .inline-button {
+    display: inline-block;
+    padding: 0.2rem 0.5rem;
+    font-size: 1.1rem;
+    border: 1px dashed #ccc;
+    background-color: transparent;
+    font-family: 'Special Elite', 'Courier New', Courier, monospace;
+    margin-left: 0.5rem;
+    color: #8b4513;
+    cursor: pointer;
+    border-radius: 4px;
+    vertical-align: baseline;
+  }
+
+  .inline-button:hover {
+    border-color: #8b4513;
+  }
+
+  .options-wrapper {
+    display: inline-block;
+    position: relative;
+    width: 0;
+    height: 0;
+    vertical-align: baseline;
+  }
+
+  .options-dropdown {
+    position: absolute;
+    left: 0;
+    top: 1rem;
+    width: 80%;
+    min-width: 250px;
+    margin-left: 0.5rem;
+    padding: 0.5rem;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+    background-color: #fcf8ee;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+    z-index: 100;
+  }
+
+  .option-btn {
+    display: block;
+    width: 100%;
+    text-align: left;
+    padding: 0.4rem;
+    margin-bottom: 0.3rem;
+    font-size: 1rem;
+    font-family: 'Special Elite', 'Courier New', Courier, monospace;
+    border: none;
+    background: transparent;
+    color: #444;
+    cursor: pointer;
+    border-bottom: 1px dashed transparent;
+  }
+
+  .option-btn:hover {
+    color: #8b4513;
+    border-color: #8b4513;
+  }
+
   .inline-input {
     display: inline-block;
     width: auto; /* Adjust width as needed */
@@ -333,6 +376,13 @@ Na korytarzu stała dziewczyna w czerwonym płaszczu. Miała rozmazany tusz pod 
   .inline-input:focus {
     outline: none;
     border-bottom: 1px dashed #8b4513;
+  }
+
+  .custom-input {
+    display: block;
+    width: calc(100% - 1.2rem);
+    margin-top: 0.5rem;
+    margin-left: 0;
   }
 
   .page-curl {
@@ -364,8 +414,5 @@ Na korytarzu stała dziewczyna w czerwonym płaszczu. Miała rozmazany tusz pod 
     filter: drop-shadow(3px 3px 4px rgba(0, 0, 0, 0.4));
   }
 
-  /* Remove button styles */
-  .book-page button {
-    display: none;
-  }
+  /* Buttons styling was here, removed to allow new interaction mechanics */
 </style>
