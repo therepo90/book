@@ -1,5 +1,5 @@
 <script lang="ts">
-  import { setContext } from 'svelte';
+  import { setContext, tick } from 'svelte';
   import { apiServiceKey, DefaultApiService } from '../api';
   import NextSentenceDropdown from './NextSentenceDropdown.svelte';
 
@@ -68,14 +68,38 @@ Nie miałem apteczki.
     }
   }
 
+  let pageOffset = $state(0);
   let isFlipped = $state(true);
+  let pageTransition = $state(true);
 
-  function turnNext() {
-    isFlipped = true;
+  async function turnNext() {
+    if (isFlipped) {
+      pageTransition = false;
+      isFlipped = false;
+      pageOffset += 2;
+      await tick();
+      setTimeout(() => {
+        pageTransition = true;
+        isFlipped = true;
+      }, 20);
+    } else {
+      isFlipped = true;
+    }
   }
 
-  function turnBack() {
-    isFlipped = false;
+  async function turnBack() {
+    if (!isFlipped && pageOffset > 0) {
+      pageTransition = false;
+      isFlipped = true;
+      pageOffset -= 2;
+      await tick();
+      setTimeout(() => {
+        pageTransition = true;
+        isFlipped = false;
+      }, 20);
+    } else if (isFlipped) {
+      isFlipped = false;
+    }
   }
 </script>
 
@@ -84,12 +108,15 @@ Nie miałem apteczki.
   <div class="book-page left-page">
     <div class="page-decorations">
       <span class="page-header">Bukowski post mortem</span>
-      <span class="page-number">1</span>
+      <span class="page-number">{pageOffset + 1}</span>
     </div>
-    <div class="text-content">
+    <div class="text-content" style="transform: translateX(-{pageOffset * 400}px); width: 16000px;">
       <p class="story-text">{story}</p>
       <NextSentenceDropdown addSentence={handleAddSentence} />
     </div>
+    {#if !isFlipped && pageOffset > 0}
+      <div class="page-curl left-curl" title="Poprzednia strona" onclick={turnBack} style="z-index:30;"></div>
+    {/if}
   </div>
 
   <div class="right-pages-container" style="position:relative; width:400px; height:600px; transform-style: preserve-3d; z-index: 5; pointer-events: none;">
@@ -98,40 +125,47 @@ Nie miałem apteczki.
       <div class="page-front" style="border-left:none;">
         <div class="page-decorations">
           <span class="page-header">Rozdział I</span>
-          <span class="page-number">4</span>
+          <span class="page-number">{pageOffset + 4}</span>
         </div>
-        <div class="text-content translated-3">
+        <div class="text-content" style="transform: translateX(-{(pageOffset + 3) * 400}px); width: 16000px;">
           <p class="story-text">{story}</p>
           <NextSentenceDropdown addSentence={handleAddSentence} />
         </div>
+        {#if isFlipped}
+          <div class="page-curl" title="Następna strona" onclick={turnNext}></div>
+        {/if}
       </div>
     </div>
 
     <!-- Right page acting as the one that flips (Pages 2 and 3) -->
-    <div class="book-page right-page" class:flipped={isFlipped} style="position:absolute; top:0; left:0; width:100%; height:100%; z-index:5; pointer-events: auto;">
+    <div class="book-page right-page" class:flipped={isFlipped} class:no-transition={!pageTransition} style="position:absolute; top:0; left:0; width:100%; height:100%; z-index:5; pointer-events: auto;">
       <div class="page-front">
         <div class="watermark"></div>
         <div class="page-decorations">
           <span class="page-header">Rozdział I</span>
-          <span class="page-number">2</span>
+          <span class="page-number">{pageOffset + 2}</span>
         </div>
-        <div class="text-content translated-1">
+        <div class="text-content" style="transform: translateX(-{(pageOffset + 1) * 400}px); width: 16000px;">
           <p class="story-text">{story}</p>
           <NextSentenceDropdown addSentence={handleAddSentence} />
         </div>
-        <div class="page-curl" title="Następna strona" onclick={turnNext}></div>
+        {#if !isFlipped}
+          <div class="page-curl" title="Następna strona" onclick={turnNext}></div>
+        {/if}
       </div>
       <div class="page-back">
         <!-- The visible back of the page when turned -->
         <div class="page-decorations">
           <span class="page-header">Rozdział I</span>
-          <span class="page-number">3</span>
+          <span class="page-number">{pageOffset + 3}</span>
         </div>
-        <div class="text-content translated-2">
+        <div class="text-content" style="transform: translateX(-{(pageOffset + 2) * 400}px); width: 16000px;">
           <p class="story-text">{story}</p>
           <NextSentenceDropdown addSentence={handleAddSentence} />
         </div>
-        <div class="page-curl left-curl" title="Poprzednia strona" onclick={turnBack}></div>
+        {#if isFlipped}
+          <div class="page-curl left-curl" title="Poprzednia strona" onclick={turnBack}></div>
+        {/if}
       </div>
     </div>
   </div>
@@ -213,6 +247,10 @@ Nie miałem apteczki.
     transform: rotateY(0deg); /* No angle to prevent z-fighting */
     transition: transform 1.2s cubic-bezier(0.645, 0.045, 0.355, 1);
     z-index: 5; /* higher z-index to flip over left page */
+  }
+
+  .right-page.no-transition {
+    transition: none !important;
   }
 
   .right-page.flipped {
@@ -355,14 +393,14 @@ Nie miałem apteczki.
   }
 
   .text-content {
-    width: 1600px;
+    width: 16000px;
     height: 100%;
     padding: 6rem 56px 5rem 56px;
     box-sizing: border-box;
     column-width: 288px;
     column-gap: 112px;
     column-fill: auto;
-    font-family: 'Special Elite', 'Courier New', Courier, monospace;
+    font-family: 'Special Elite', 'Courier margin-top', Courier, monospace;
     line-height: 1.7;
     text-align: justify;
     position: relative;
@@ -370,17 +408,6 @@ Nie miałem apteczki.
     pointer-events: auto;
   }
 
-  .text-content.translated-1 {
-    transform: translateX(-400px);
-  }
-
-  .text-content.translated-2 {
-    transform: translateX(-800px);
-  }
-
-  .text-content.translated-3 {
-    transform: translateX(-1200px);
-  }
 
   /* Remove old pseudo-elements and specific page classes that are now handled in page-front/back and left-page directly */
 
