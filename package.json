@@ -9,7 +9,9 @@
     "dev": "astro dev",
     "build": "astro build",
     "preview": "astro preview",
-    "astro": "astro"
+    "astro": "astro",
+    "acp": "git add . && git commit -m \"x\" --allow-empty && git push -u ",
+    "deploy": "npm run build && npm run acp && caprover deploy -a book-fe -b main -n captain-01 -p $CAPROVER_PW"
   },
   "dependencies": {
     "@astrojs/svelte": "^9.0.1",
