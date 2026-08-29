@@ -2,7 +2,7 @@
   import { getContext } from 'svelte';
   import { apiServiceKey, type ApiService } from '../api.ts';
 
-  let { addSentence } = $props<{ addSentence: (text: string) => void }>();
+  let { addSentence: addSentenceToStoryWriter } = $props<{ addSentence: (text: string) => void }>();
 
   let showOptions = $state(false);
   let newSentence = $state("");
@@ -10,36 +10,95 @@
 
   let predefinedSentences = $state<string[]>([]);
   let isLoading = $state(false);
+  let queueToken = $state<string | null>(null);
+  let queuePosition = $state<number | null>(null);
+  let isMyTurn = $state(false);
+  let expiresAt = $state<number | null>(null);
+  let queueInterval: number | undefined;
 
   const apiService = getContext<ApiService>(apiServiceKey);
 
   async function openOptions() {
     console.log("Button clicked! opening options...");
     showOptions = true;
-    if (predefinedSentences.length === 0) {
-      isLoading = true;
-      try {
+    isLoading = true;
+    try {
+      const queueResponse = await apiService.joinQueue();
+      queueToken = queueResponse.token;
+      queuePosition = queueResponse.position;
+      isMyTurn = queueResponse.isMyTurn;
+      expiresAt = queueResponse.expiresAt || null;
+
+      if (isMyTurn) {
         predefinedSentences = await apiService.getNextSentences();
-      } catch (e) {
-        console.error("Błąd podczas pobierania zdań:", e);
-      } finally {
-        isLoading = false;
+      } else {
+        startQueueStatusPolling();
       }
+    } catch (e) {
+      console.error("Błąd podczas dołączania do kolejki lub pobierania zdań:", e);
+    } finally {
+      isLoading = false;
     }
   }
 
-  function addSentenceToStory(text: string) {
-    if (text && text.trim() !== "") {
-      addSentence(text.trim());
+  function startQueueStatusPolling() {
+    if (queueInterval) clearInterval(queueInterval);
+    queueInterval = setInterval(async () => {
+      if (!queueToken) return;
+      try {
+        const statusResponse = await apiService.getQueueStatus(queueToken);
+        if (statusResponse.status === 'active' && statusResponse.isMyTurn) {
+          isMyTurn = true;
+          expiresAt = statusResponse.expiresAt || null;
+          clearInterval(queueInterval);
+          queueInterval = undefined;
+          predefinedSentences = await apiService.getNextSentences();
+        } else if (statusResponse.status === 'waiting') {
+          queuePosition = statusResponse.position || null;
+          isMyTurn = false;
+        } else {
+          // Not in queue, maybe token expired or invalid
+          clearInterval(queueInterval);
+          queueInterval = undefined;
+          queueToken = null;
+          queuePosition = null;
+          isMyTurn = false;
+          showOptions = false; // Close options if no longer in queue
+          alert("Twoja tura wygasła lub zostałeś usunięty z kolejki.");
+        }
+      } catch (e) {
+        console.error("Błąd podczas sprawdzania statusu kolejki:", e);
+        clearInterval(queueInterval);
+        queueInterval = undefined;
+        queueToken = null;
+        queuePosition = null;
+        isMyTurn = false;
+        showOptions = false;
+      }
+    }, 5000); // Poll every 5 seconds
+  }
+
+  function addSentence(text: string) {
+    if (text && text.trim() !== "" && queueToken) {
+      addSentenceToStoryWriter(text.trim());
+      apiService.addSentence(text.trim(), queueToken);
       newSentence = "";
       showOptions = false;
+      queueToken = null;
+      queuePosition = null;
+      isMyTurn = false;
+      expiresAt = null;
+      if (queueInterval) {
+        clearInterval(queueInterval);
+        queueInterval = undefined;
+      }
     }
   }
 
   function handleKeydown(event: KeyboardEvent) {
     if (event.key === "Enter") {
       event.preventDefault();
-      addSentenceToStory(newSentence);
+      addSentence(newSentence);
     }
   }
 
@@ -72,6 +131,10 @@
         if (node.parentNode) {
           node.parentNode.removeChild(node);
         }
+        if (queueInterval) {
+          clearInterval(queueInterval);
+          queueInterval = undefined;
+        }
       }
     };
   }
@@ -84,9 +147,11 @@
     <div class="options-dropdown" use:portal>
       {#if isLoading}
         <div class="loading-state">Pobieranie opcji...</div>
+      {:else if !isMyTurn && queuePosition !== null}
+        <div class="loading-state">Czekasz w kolejce. Twoja pozycja: {queuePosition}</div>
       {:else}
         {#each predefinedSentences as sentence}
-          <button class="option-btn" onclick={() => addSentenceToStory(sentence)}>{sentence}</button>
+          <button class="option-btn" onclick={() => addSentence(sentence)}>{sentence}</button>
         {/each}
       {/if}
       <input
@@ -95,7 +160,7 @@
         onkeydown={handleKeydown}
         placeholder="Wpisz swoje zdanie..."
         class="inline-input custom-input"
-        disabled={isLoading}
+        disabled={isLoading || !isMyTurn}
       />
     </div>
   </div>

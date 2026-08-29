@@ -1,30 +1,62 @@
 export interface ApiService {
   getNextSentences(): Promise<string[]>;
+  joinQueue(): Promise<{ token: string; position: number; isMyTurn: boolean; expiresAt?: number }>;
+  getQueueStatus(token: string): Promise<{ status: string; position?: number; expiresAt?: number; isMyTurn?: boolean }>;
+  addSentence(sentence: string, token: string): Promise<void>;
 }
 export const apiServiceKey = Symbol('ApiService');
 export class DefaultApiService implements ApiService {
+  private baseUrl = 'http://localhost:3000'; // Assuming zuckduck-api runs on port 3000
+
   async getNextSentences(): Promise<string[]> {
-    // Okomentowane prawdziwe wywołanie HTTP:
-    // try {
-    //   const response = await fetch('https://api.example.com/sentences');
-    //   if (!response.ok) {
-    //     throw new Error('API request failed');
-    //   }
-    //   const data = await response.json();
-    //   return data.sentences;
-    // } catch (error) {
-    //   console.error("Fetch error: ", error);
-    //   return [];
-    // }
-    // Na sztywno zwrócone zdania, symulujące opóźnienie wywołania:
-    return new Promise((resolve) => {
-      setTimeout(() => {
-        resolve([
-          "Zapaliłem papierosa i spojrzałem na jej ubłocone buty.",
-          "Wiedziałem, że to kłamstwo, ale brzmiało wystarczająco dobrze.",
-          "Miała głos jak popękane szkło."
-        ]);
-      }, 500);
+    try {
+      const response = await fetch(`${this.baseUrl}/api/book/sentences`);
+      if (!response.ok) {
+        throw new Error('API request failed');
+      }
+      return response.json(); // Zwracamy bezpośrednio wynik parsowania JSON
+    } catch (error) {
+      console.error("Fetch error: ", error);
+      return [];
+    }
+  }
+
+  async joinQueue(): Promise<{ token: string; position: number; isMyTurn: boolean; expiresAt?: number }> {
+    const response = await fetch(`${this.baseUrl}/api/book/queue`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+      },
     });
+    if (!response.ok) {
+      throw new Error('Failed to join queue');
+    }
+    return response.json();
+  }
+
+  async getQueueStatus(token: string): Promise<{ status: string; position?: number; expiresAt?: number; isMyTurn?: boolean }> {
+    const response = await fetch(`${this.baseUrl}/api/book/queue/status`, {
+      headers: {
+        'x-queue-token': token,
+      },
+    });
+    if (!response.ok) {
+      throw new Error('Failed to get queue status');
+    }
+    return response.json();
+  }
+
+  async addSentence(sentence: string, token: string): Promise<void> {
+    const response = await fetch(`${this.baseUrl}/api/book/sentences`, {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'x-queue-token': token,
+      },
+      body: JSON.stringify({ sentence }),
+    });
+    if (!response.ok) {
+      throw new Error('Failed to add sentence');
+    }
   }
 }
