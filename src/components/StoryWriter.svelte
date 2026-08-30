@@ -34,7 +34,7 @@
   }
 
   function updateQueueLength(length: number) {
-      console.log({queueLength, length});
+      //console.log({queueLength, length});
     queueLength = length;
   }
 
@@ -45,6 +45,7 @@
               updateQueueLength(statusResponse.queueLength);
 
               if(lastStoryTimestampChange && statusResponse.lastStoryTimestampChange > lastStoryTimestampChange) {
+                  // @TODO add only sentences after the timestamp, create other endpoint for getting just that, not the whole story.
                   console.log("Story changed.. fetching story...");
                   const storyRes = await apiService.getStory();
                   story = storyRes.content;
