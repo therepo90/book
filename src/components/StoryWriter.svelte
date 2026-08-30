@@ -15,6 +15,12 @@
 
   onMount(async () => {
     story = await apiService.getStory();
+    // Wait for DOM to update with the story content
+    await tick();
+    // Small delay to ensure endMarker position is calculated
+    setTimeout(() => {
+      jumpToLast();
+    }, 100);
   });
 
   function handleAddSentence(text: string) {
