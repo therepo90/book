@@ -1,66 +1,18 @@
 <script lang="ts">
-  import { setContext, tick } from 'svelte';
-  import { apiServiceKey, DefaultApiService } from '../api';
+  import { setContext, tick, onMount, getContext } from 'svelte';
+  import { apiServiceKey, DefaultApiService, type ApiService } from '../api';
   import NextSentenceDropdown from './NextSentenceDropdown.svelte';
 
   // Wstrzykiwanie zależności (Dependency Injection z wykorzystaniem setContext)
   setContext(apiServiceKey, new DefaultApiService());
 
-  /*
-  *
-Opowiedziała mi historię, w którą bym nie uwierzył, gdyby nie ta krew na płaszczu.
-Mówiła o zaginionych przesyłkach, facetach w garniturach, którzy nie zdejmują okularów przeciwsłonecznych nawet po zmroku.
-I o teczce, którą ktoś ukrył na dworcu głównym w schowku numer 404. Typowa tania sensacja, jak z filmów na zdartych kasetach VHS.
-Problem polegał na tym, że ja nie byłem bohaterem filmowym. Byłem zaledwie facetem z trzydziestoma siedmioma dolarami w kieszeni.
+  let story = $state("");
 
-— Mam zapłacić czynsz do środy — westchnąłem, podając jej wilgotny ręcznik. — Jeśli w to wejdę, ryzykuję znacznie więcej niż eksmisję i połamane żebra.
-Sięgnęła do kieszeni swojego czerwonego płaszcza, krzywiąc się przy tym z bólu, i wyjęła gruby plik stukilowych banknotów, ciasno spiętych gumką.
-Rzuciła je na mój porysowany, drewniany stół. Dźwięk uderzenia o blat był ciężki i obiecujący.
-— Tu jest zaliczka — powiedziała cicho, zaciskając prowizoryczny opatrunek. — Resztę dostaniesz, kiedy znajdziemy tę pieprzoną teczkę, zanim oni ją dorwą.
+  const apiService = getContext<ApiService>(apiServiceKey);
 
-Spojrzałem na pieniądze. Potem na moją pustą lodówkę. Wtedy jeszcze raz na nią.
-Jej oczy miały ten zdesperowany błysk, który kazał przypuszczać, że nie zawaha się pociągnąć mnie za sobą na samo dno.
-Wziąłem do ręki wilgotną gumkę od pliku i westchnąłem ciężko.
-Deszcz zaczął bębnić o brudne szyby mojego mieszkania.
-Włożyłem płaszcz i wziąłem rewolwer, którego nie używałem od zeszłej zimy. Ważył w dłoni więcej niż pamiętałem.
-Zeszliśmy po stromych, skrzypiących schodach na parking. Moje stare auto odpaliło dopiero za trzecim razem, dławiąc się i kaszląc dymem jak gruźlik.
-
-— Jak tu trafiłaś? — zapytałem, wrzucając jedynkę. — Nie figuruję w książkach telefonicznych w dziale "ratowanie zdesperowanych panienek".
-Spojrzała przez zaparowaną szybę na neon miejscowego motelu, który od miesięcy mrugał tylko połową liter.
-— Ktoś wspominał, że jesteś tani, dyskretny i nie zadajesz zbędnych pytań, dopóki czek się zgadza.
-Zaśmiałem się krótko pod nosem. Była w tym odrobina brutalnej prawdy. Może i zaniżyłem zbytnio stawkę.
-Jechaliśmy pustymi ulicami, na których panował jedynie zmierzch i odbite w kałużach światła latarni.
-Skręciłem w aleję prowadzącą wprost pod wiadukt kolejowy.
-
-Tam, za zardzewiałym płotem, stały stare szafki dworcowe. Część z nich była zmasakrowana łomami od czasów wielkiego strajku pocztowców w latach siedemdziesiątych.
-Wskazała ręką stary panel ze skrytkami. W rogu majaczył zniszczony, porysowany numer 404.
-Wysiadłem z samochodu i poczułem zapach przemokniętego popiołu, rdzy i strachu.
-Zrobiłem trzy kroki w stronę schowków. I wtedy usłyszałem ten charakterystyczny, lodowaty w dotyku dźwięk.
-Trzask odciąganego kurka rewolweru zza moich pleców.
-— Połóż ręce na głowie — powiedział szorstki głos — i obróć się bardzo, ale to bardzo powoli.
-Zawsze wiedziałem, że wpakuję się przez nią w niezłe bagno.*/
-  // Zmienne oparte o Svelte 5 Runes ($state)
-  let story = $state(`
-  Miałem trzydzieści siedem dolarów, pustą lodówkę i kobietę, która od dwóch dni nie odbierała telefonu.
-
-O ósmej rano ktoś zapukał do drzwi.
-
-Nie spodziewałem się nikogo. Ludzie zwykle pukają, kiedy czegoś chcą. Pieniędzy, podpisu albo kłopotów.
-Tego dnia miałem tylko trzydzieści siedem dolarów, więc zostały mi kłopoty.
-
-Otworzyłem. Na korytarzu stała dziewczyna w czerwonym płaszczu. Miała rozmazany tusz pod oczami i krew na lewej dłoni.
-— Jesteś Michał? — zapytała.
-
-Pokiwałem głową, choć miałem ochotę zamknąć jej drzwi przed nosem. Znałem ten typ.
-Kłopoty wypisane na twarzy, a na imię miała prawdopodobnie "Dlaczego ja?".
-— Musisz mi pomóc — powiedziała, opierając się o framugę. — Zabili go.
-
-Nie zapytałem kogo. Zamiast tego spojrzałem na jej dłoń. Krew była świeża, wciąż błyszczała w świetle słabej żarówki.
-Wciągnąłem ją do środka i zatrzasnąłem drzwi, upewniając się, że nikt z sąsiadów nie patrzył.
-Zasłony były zaciągnięte od tygodnia, w mieszkaniu pachniało starym kurzem i tanim bourbonem.
-— Czego ode mnie chcesz? — zapytałem, idąc powoli do kuchni, żeby znaleźć jakąś szmatę do opatrzenia jej dłoni.
-Nie miałem apteczki.
-  `);
+  onMount(async () => {
+    story = await apiService.getStory();
+  });
 
   function handleAddSentence(text: string) {
     if (text) {

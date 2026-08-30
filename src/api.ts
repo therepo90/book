@@ -3,6 +3,7 @@ export interface ApiService {
   joinQueue(): Promise<{ token: string; position: number; isMyTurn: boolean; expiresAt?: number }>;
   getQueueStatus(token: string): Promise<{ status: string; position?: number; expiresAt?: number; isMyTurn?: boolean }>;
   addSentence(sentence: string, token: string): Promise<void>;
+  getStory(): Promise<string>;
 }
 export const apiServiceKey = Symbol('ApiService');
 export class DefaultApiService implements ApiService {
@@ -57,6 +58,19 @@ export class DefaultApiService implements ApiService {
     });
     if (!response.ok) {
       throw new Error('Failed to add sentence');
+    }
+  }
+
+  async getStory(): Promise<string> {
+    try {
+      const response = await fetch(`${this.baseUrl}/api/book/story`);
+      if (!response.ok) {
+        throw new Error('Failed to fetch story');
+      }
+      return response.text(); // Assuming the backend returns plain text markdown
+    } catch (error) {
+      console.error("Fetch story error: ", error);
+      return "";
     }
   }
 }
