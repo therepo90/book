@@ -3,10 +3,32 @@ import Layout from '../layouts/Layout.astro';
 import StoryWriter from '../components/StoryWriter.svelte';
 ---
 
-<Layout title="Bukowski post-mortem">
+<Layout title="Bookowski - Collaborative Novel in Bukowski's Style">
 	<section class="hero">
 		<div class="book-display">
 			<StoryWriter client:load />
+		</div>
+	</section>
+
+	<section class="faq">
+		<h2>FAQ</h2>
+		<div class="faq-container">
+			<div class="faq-item">
+				<h3>What is this book?</h3>
+				<p>This is a unique literary project – a novel written collaboratively by the community. Anyone can add the next sentence to the evolving story, creating something completely one-of-a-kind.</p>
+			</div>
+			<div class="faq-item">
+				<h3>Will the book be published?</h3>
+				<p>Yes! Once the collaborative writing is complete, the book will be officially published. It will be a unique work created by many authors – a testament to contemporary collaborative literature.</p>
+			</div>
+			<div class="faq-item">
+				<h3>What's the writing style?</h3>
+				<p>We're inspired by Charles Bukowski's raw, direct, and authentic style. We write about life as it is: brutal, beautiful, and full of contradictions. No sugar-coating, no censorship, no pretense.</p>
+			</div>
+			<div class="faq-item">
+				<h3>How can I add a sentence?</h3>
+				<p>Simply read the story above, choose one of the suggested next sentences, or propose your own. Your contribution will become part of our collective masterpiece.</p>
+			</div>
 		</div>
 	</section>
 
@@ -29,23 +51,25 @@ import StoryWriter from '../components/StoryWriter.svelte';
 
 
 	.faq {
-		padding: 5rem 2rem;
+		padding: 4rem 2rem;
 		max-width: 1200px;
 		margin: 3rem auto;
-		background: linear-gradient(145deg, #ffffff 0%, #f0f4ff 100%);
-		border-radius: 20px;
-		box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
+		background: rgba(20, 15, 12, 0.8);
+		border-radius: 12px;
+		box-shadow: 0 10px 40px rgba(0, 0, 0, 0.5);
+		backdrop-filter: blur(4px);
+		border: 1px solid rgba(212, 204, 182, 0.2);
 	}
 
 	.faq h2 {
 		text-align: center;
-		font-size: 3.2rem;
-		margin-bottom: 4rem;
-		background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-		-webkit-background-clip: text;
-		-webkit-text-fill-color: transparent;
-		background-clip: text;
-		font-weight: 800;
+		font-size: 2.8rem;
+		margin-bottom: 3rem;
+		color: #d4ccb6;
+		font-family: 'Special Elite', 'Courier New', Courier, monospace;
+		letter-spacing: 2px;
+		text-shadow: 2px 2px 4px rgba(0,0,0,0.8);
+		font-weight: 700;
 	}
 
 	.faq-container {
@@ -55,11 +79,11 @@ import StoryWriter from '../components/StoryWriter.svelte';
 	}
 
 	.faq-item {
-		background: linear-gradient(145deg, #ffffff 0%, #fafbff 100%);
-		border-radius: 15px;
-		padding: 2.5rem;
-		box-shadow: 0 5px 20px rgba(102, 126, 234, 0.1);
-		border: 2px solid transparent;
+		background: rgba(35, 28, 22, 0.6);
+		border-radius: 10px;
+		padding: 2rem;
+		box-shadow: 0 5px 20px rgba(0, 0, 0, 0.3);
+		border: 1px solid rgba(212, 204, 182, 0.15);
 		transition: all 0.3s ease;
 		position: relative;
 		overflow: hidden;
@@ -71,16 +95,17 @@ import StoryWriter from '../components/StoryWriter.svelte';
 		top: 0;
 		left: 0;
 		right: 0;
-		height: 4px;
-		background: linear-gradient(90deg, #667eea 0%, #764ba2 100%);
+		height: 3px;
+		background: #d4ccb6;
 		transform: scaleX(0);
 		transition: transform 0.3s ease;
 	}
 
 	.faq-item:hover {
-		transform: translateY(-8px);
-		box-shadow: 0 10px 35px rgba(102, 126, 234, 0.25);
-		border-color: rgba(102, 126, 234, 0.3);
+		transform: translateY(-5px);
+		box-shadow: 0 10px 35px rgba(0, 0, 0, 0.5);
+		border-color: rgba(212, 204, 182, 0.3);
+		background: rgba(35, 28, 22, 0.8);
 	}
 
 	.faq-item:hover::before {
@@ -88,20 +113,20 @@ import StoryWriter from '../components/StoryWriter.svelte';
 	}
 
 	.faq-item h3 {
-		font-size: 1.7rem;
+		font-size: 1.5rem;
 		margin-top: 0;
-		margin-bottom: 1.2rem;
-		background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-		-webkit-background-clip: text;
-		-webkit-text-fill-color: transparent;
-		background-clip: text;
+		margin-bottom: 1rem;
+		color: #d4ccb6;
+		font-family: 'Special Elite', 'Courier New', Courier, monospace;
 		font-weight: 700;
+		letter-spacing: 1px;
 	}
 
 	.faq-item p {
-		font-size: 1.1rem;
-		color: #4a5568;
-		line-height: 1.8;
+		font-size: 1rem;
+		color: #b8b0a0;
+		line-height: 1.7;
 		margin: 0;
+		font-family: 'Special Elite', 'Courier New', Courier, monospace;
 	}
 </style>

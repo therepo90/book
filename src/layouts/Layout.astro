@@ -1,9 +1,21 @@
 ---
 interface Props {
 	title: string;
+	description?: string;
+	image?: string;
+	canonical?: string;
 }
 
-const { title } = Astro.props;
+const {
+	title,
+	description = "Bookowski - A collaborative novel written in Bukowski's raw, unfiltered style. Join our community and contribute your sentence to this unique literary experiment. The book will be published.",
+	image = "/bg1.jpg",
+	canonical = Astro.url.pathname
+} = Astro.props;
+
+const siteUrl = Astro.site || 'https://bookowski.com';
+const fullCanonical = new URL(canonical, siteUrl).href;
+const fullImage = new URL(image, siteUrl).href;
 ---
 
 <!doctype html>
@@ -13,12 +25,59 @@ const { title } = Astro.props;
 		<meta name="viewport" content="width=device-width" />
 		<link rel="icon" href="/favicon.jpg" />
 		<meta name="generator" content={Astro.generator} />
+
+		<!-- Primary Meta Tags -->
 		<title>{title}</title>
+		<meta name="title" content={title} />
+		<meta name="description" content={description} />
+		<link rel="canonical" href={fullCanonical} />
+
+		<!-- Open Graph / Facebook -->
+		<meta property="og:type" content="website" />
+		<meta property="og:url" content={fullCanonical} />
+		<meta property="og:title" content={title} />
+		<meta property="og:description" content={description} />
+		<meta property="og:image" content={fullImage} />
+		<meta property="og:site_name" content="Bookowski" />
+
+		<!-- Twitter -->
+		<meta property="twitter:card" content="summary_large_image" />
+		<meta property="twitter:url" content={fullCanonical} />
+		<meta property="twitter:title" content={title} />
+		<meta property="twitter:description" content={description} />
+		<meta property="twitter:image" content={fullImage} />
+
+		<!-- Additional SEO -->
+		<meta name="keywords" content="collaborative writing, Bukowski style, community novel, creative writing, literary experiment, book publishing, write together, interactive fiction" />
+		<meta name="author" content="Bookowski Community" />
+		<meta name="robots" content="index, follow" />
+		<meta name="theme-color" content="#140f0c" />
+
+		<!-- Structured Data -->
+		<script type="application/ld+json" set:html={JSON.stringify({
+			"@context": "https://schema.org",
+			"@type": "WebSite",
+			"name": "Bookowski",
+			"description": description,
+			"url": siteUrl,
+			"author": {
+				"@type": "Organization",
+				"name": "Bookowski Community"
+			},
+			"potentialAction": {
+				"@type": "WriteAction",
+				"target": {
+					"@type": "EntryPoint",
+					"urlTemplate": siteUrl
+				}
+			}
+		})} />
+
 		<link href="https://fonts.googleapis.com/css2?family=Special+Elite&display=swap" rel="stylesheet">
 	</head>
 	<body>
 		<header>
-			<a href="/">Bukowski post-mortem</a>
+			<a href="/">Bookowski</a>
 		</header>
 		<main>
 			<slot />

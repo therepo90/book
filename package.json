@@ -15,6 +15,7 @@
     "deploy": "npm run build && npm run acp && caprover deploy -a book-fe -b main -n captain-01 -p $CAPROVER_PW"
   },
   "dependencies": {
+    "@astrojs/sitemap": "^3.7.3",
     "@astrojs/svelte": "^9.0.1",
     "astro": "^7.2.4",
     "svelte": "^5.56.10",

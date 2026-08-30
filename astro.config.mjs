@@ -1,6 +1,7 @@
 // @ts-check
 import { defineConfig } from 'astro/config';
 import svelte from '@astrojs/svelte';
+import sitemap from '@astrojs/sitemap';
 import { loadEnv } from 'vite';
 import process from 'node:process';
 
@@ -16,7 +17,8 @@ if(env.NODE_ENV==='production') {
 console.log({baseUrl});
 // https://astro.build/config
 export default defineConfig({
-  integrations: [svelte()],
+  site: 'https://bookowski.com',
+  integrations: [svelte(), sitemap()],
   vite: {
     define: {
       'import.meta.env.PUBLIC_BASE_URL': JSON.stringify(baseUrl)
