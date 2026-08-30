@@ -8,6 +8,7 @@
   "scripts": {
     "dev": "astro dev",
     "build": "astro build",
+    "build:prod": "cross-env NODE_ENV=production astro build",
     "preview": "astro preview",
     "astro": "astro",
     "acp": "git add . && git commit -m \"x\" --allow-empty && git push -u ",
@@ -18,5 +19,8 @@
     "astro": "^7.2.4",
     "svelte": "^5.56.10",
     "typescript": "^6.0.3"
+  },
+  "devDependencies": {
+    "cross-env": "^10.1.0"
   }
 }

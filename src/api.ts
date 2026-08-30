@@ -2,13 +2,15 @@ export interface ApiService {
   getNextSentences(): Promise<string[]>;
   joinQueue(): Promise<{ token: string; position: number; isMyTurn: boolean; expiresAt?: number; queueLength: number }>;
   getQueueStatus(token: string): Promise<{ status: string; position?: number; expiresAt?: number; isMyTurn?: boolean; queueLength: number }>;
-  addSentence(sentence: string, token: string): Promise<void>;
+  addSentence(sentence: string, token: string): Promise<string>;
   getStory(): Promise<string>;
 }
 export const apiServiceKey = Symbol('ApiService');
 export class DefaultApiService implements ApiService {
-  private baseUrl = 'http://localhost:3000'; // Assuming zuckduck-api runs on port 3000
+  private baseUrl = import.meta.env.PUBLIC_BASE_URL || 'http://localhost:3000';
 
+  constructor() {
+  }
   async getNextSentences(): Promise<string[]> {
     try {
       const response = await fetch(`${this.baseUrl}/api/book/sentences`);
@@ -47,7 +49,7 @@ export class DefaultApiService implements ApiService {
     return response.json();
   }
 
-  async addSentence(sentence: string, token: string): Promise<void> {
+  async addSentence(sentence: string, token: string): Promise<string> {
     const response = await fetch(`${this.baseUrl}/api/book/sentences`, {
       method: 'POST',
       headers: {
@@ -59,6 +61,8 @@ export class DefaultApiService implements ApiService {
     if (!response.ok) {
       throw new Error('Failed to add sentence');
     }
+    const data = await response.json();
+    return data.sentence; // Return the fixed sentence from the backend
   }
 
   async getStory(): Promise<string> {

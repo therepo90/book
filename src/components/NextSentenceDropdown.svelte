@@ -65,16 +65,17 @@
     }, 5000); // Poll every 5 seconds
   }
 
-  function addSentence(text: string) {
+  async function addSentence(text: string) {
     if (text && text.trim() !== "" && queueToken) {
-      addSentenceToStoryWriter(text.trim());
-      apiService.addSentence(text.trim(), queueToken);
-      newSentence = "";
-      showOptions = false;
-      queueToken = null;
-      queuePosition = null;
-      isMyTurn = false;
-      expiresAt = null;
+        newSentence = "";
+        showOptions = false;
+        queuePosition = null;
+        isMyTurn = false;
+        expiresAt = null;
+      const fixedSentence = await apiService.addSentence(text.trim(), queueToken);
+        queueToken = null;
+      addSentenceToStoryWriter(fixedSentence);
+
       if (queueInterval) {
         clearInterval(queueInterval);
         queueInterval = undefined;
