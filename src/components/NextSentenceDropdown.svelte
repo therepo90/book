@@ -133,7 +133,7 @@
   <div class="options-wrapper" style="display:inline-block; width:0; height:0; position:relative;" bind:this={markerNode}>
     <div class="options-dropdown" use:portal>
       {#if isLoading}
-        <div class="loading-state">Fetching options...</div>
+        <div class="loading-state">Please wait...</div>
       {:else if !isMyTurn && queuePosition !== null}
         <div class="loading-state">Waiting in queue. Your position: {queuePosition}</div>
       {:else}
