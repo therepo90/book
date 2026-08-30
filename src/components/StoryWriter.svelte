@@ -7,6 +7,7 @@
   setContext(apiServiceKey, new DefaultApiService());
 
   let story = $state("");
+  let queueLength = $state(0);
 
   const apiService = getContext<ApiService>(apiServiceKey);
 
@@ -19,6 +20,26 @@
       story += " " + text;
     }
   }
+
+  function updateQueueLength(length: number) {
+    queueLength = length;
+  }
+
+  async function fetchStoryIfQueueChanges() {
+    if (queueLength > 0) {
+      story = await apiService.getStory();
+    }
+  }
+
+  // Dodaj komentarz, aby dodać obsługę WebSocket do aktualizacji historii w czasie rzeczywistym
+  // TODO: Implement WebSocket for real-time story updates
+  $effect(() => {
+    // This is a temporary solution. A WebSocket connection would be more efficient.
+    // For now, we'll refetch the story if the queueLength changes and the user is not in the queue.
+    // This assumes that a change in queueLength might indicate a new sentence was added by another user.
+    // A more robust solution would involve the backend pushing updates via WebSocket.
+    fetchStoryIfQueueChanges();
+  });
 
   let pageOffset = $state(0);
   let isFlipped = $state(true);
@@ -79,7 +100,7 @@
     </div>
     <div class="text-content" style="transform: translateX(-{pageOffset * 400}px); width: 16000px;">
       <p class="story-text">{story}</p>
-      <NextSentenceDropdown addSentence={handleAddSentence} />
+      <NextSentenceDropdown addSentence={handleAddSentence} updateQueueLength={updateQueueLength} />
     </div>
     {#if !isFlipped && pageOffset > 0}
       <div class="page-curl left-curl" title="Poprzednia strona" onclick={turnBack} style="z-index:30;"></div>
@@ -96,7 +117,7 @@
         </div>
         <div class="text-content" style="transform: translateX(-{(pageOffset + 3) * 400}px); width: 16000px;">
           <p class="story-text">{story}</p>
-          <NextSentenceDropdown addSentence={handleAddSentence} />
+          <NextSentenceDropdown addSentence={handleAddSentence} updateQueueLength={updateQueueLength} />
         </div>
         {#if isFlipped}
           <div class="page-curl" title="Następna strona" onclick={turnNext}></div>
@@ -114,7 +135,7 @@
         </div>
         <div class="text-content" style="transform: translateX(-{(pageOffset + 1) * 400}px); width: 16000px;">
           <p class="story-text">{story}</p>
-          <NextSentenceDropdown addSentence={handleAddSentence} />
+          <NextSentenceDropdown addSentence={handleAddSentence} updateQueueLength={updateQueueLength} />
         </div>
         {#if !isFlipped}
           <div class="page-curl" title="Następna strona" onclick={turnNext}></div>
@@ -128,7 +149,7 @@
         </div>
         <div class="text-content" style="transform: translateX(-{(pageOffset + 2) * 400}px); width: 16000px;">
           <p class="story-text">{story}</p>
-          <NextSentenceDropdown addSentence={handleAddSentence} />
+          <NextSentenceDropdown addSentence={handleAddSentence} updateQueueLength={updateQueueLength} />
         </div>
         {#if isFlipped}
           <div class="page-curl left-curl" title="Poprzednia strona" onclick={turnBack}></div>
@@ -138,7 +159,27 @@
   </div>
 </div>
 
+<div class="queue-info">
+  {#if queueLength > 0}
+    Oczekujących: {queueLength}
+  {:else}
+    Kolejka pusta
+  {/if}
+</div>
+
 <style>
+  .queue-info {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    background-color: rgba(0, 0, 0, 0.7);
+    color: white;
+    padding: 5px 10px;
+    border-radius: 5px;
+    font-family: 'Special Elite', 'Courier New', Courier, monospace;
+    z-index: 100000;
+  }
+
   .book-container {
     display: flex;
     justify-content: center;

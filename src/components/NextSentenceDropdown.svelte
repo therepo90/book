@@ -2,7 +2,7 @@
   import { getContext } from 'svelte';
   import { apiServiceKey, type ApiService } from '../api.ts';
 
-  let { addSentence: addSentenceToStoryWriter } = $props<{ addSentence: (text: string) => void }>();
+  let { addSentence: addSentenceToStoryWriter, updateQueueLength } = $props<{ addSentence: (text: string) => void; updateQueueLength: (length: number) => void }>();
 
   let showOptions = $state(false);
   let newSentence = $state("");
@@ -28,6 +28,7 @@
       queuePosition = queueResponse.position;
       isMyTurn = queueResponse.isMyTurn;
       expiresAt = queueResponse.expiresAt || null;
+      updateQueueLength(queueResponse.queueLength);
 
       if (isMyTurn) {
         predefinedSentences = await apiService.getNextSentences();
@@ -47,33 +48,19 @@
       if (!queueToken) return;
       try {
         const statusResponse = await apiService.getQueueStatus(queueToken);
+        updateQueueLength(statusResponse.queueLength);
         if (statusResponse.status === 'active' && statusResponse.isMyTurn) {
           isMyTurn = true;
           expiresAt = statusResponse.expiresAt || null;
-          clearInterval(queueInterval);
-          queueInterval = undefined;
           predefinedSentences = await apiService.getNextSentences();
         } else if (statusResponse.status === 'waiting') {
           queuePosition = statusResponse.position || null;
           isMyTurn = false;
-        } else {
-          // Not in queue, maybe token expired or invalid
-          clearInterval(queueInterval);
-          queueInterval = undefined;
-          queueToken = null;
-          queuePosition = null;
-          isMyTurn = false;
-          showOptions = false; // Close options if no longer in queue
-          alert("Twoja tura wygasła lub zostałeś usunięty z kolejki.");
+        }else{
+            console.error('Queue error', {statusResponse});
         }
       } catch (e) {
         console.error("Błąd podczas sprawdzania statusu kolejki:", e);
-        clearInterval(queueInterval);
-        queueInterval = undefined;
-        queueToken = null;
-        queuePosition = null;
-        isMyTurn = false;
-        showOptions = false;
       }
     }, 5000); // Poll every 5 seconds
   }
@@ -153,15 +140,15 @@
         {#each predefinedSentences as sentence}
           <button class="option-btn" onclick={() => addSentence(sentence)}>{sentence}</button>
         {/each}
+          <input
+                  type="text"
+                  bind:value={newSentence}
+                  onkeydown={handleKeydown}
+                  placeholder="Wpisz swoje zdanie..."
+                  class="inline-input custom-input"
+                  disabled={isLoading || !isMyTurn}
+          />
       {/if}
-      <input
-        type="text"
-        bind:value={newSentence}
-        onkeydown={handleKeydown}
-        placeholder="Wpisz swoje zdanie..."
-        class="inline-input custom-input"
-        disabled={isLoading || !isMyTurn}
-      />
     </div>
   </div>
 {/if}
@@ -267,4 +254,3 @@
     margin-left: 0;
   }
 </style>
-

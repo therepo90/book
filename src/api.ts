@@ -1,7 +1,7 @@
 export interface ApiService {
   getNextSentences(): Promise<string[]>;
-  joinQueue(): Promise<{ token: string; position: number; isMyTurn: boolean; expiresAt?: number }>;
-  getQueueStatus(token: string): Promise<{ status: string; position?: number; expiresAt?: number; isMyTurn?: boolean }>;
+  joinQueue(): Promise<{ token: string; position: number; isMyTurn: boolean; expiresAt?: number; queueLength: number }>;
+  getQueueStatus(token: string): Promise<{ status: string; position?: number; expiresAt?: number; isMyTurn?: boolean; queueLength: number }>;
   addSentence(sentence: string, token: string): Promise<void>;
   getStory(): Promise<string>;
 }
@@ -22,7 +22,7 @@ export class DefaultApiService implements ApiService {
     }
   }
 
-  async joinQueue(): Promise<{ token: string; position: number; isMyTurn: boolean; expiresAt?: number }> {
+  async joinQueue(): Promise<{ token: string; position: number; isMyTurn: boolean; expiresAt?: number; queueLength: number }> {
     const response = await fetch(`${this.baseUrl}/api/book/queue`, {
       method: 'POST',
       headers: {
@@ -35,7 +35,7 @@ export class DefaultApiService implements ApiService {
     return response.json();
   }
 
-  async getQueueStatus(token: string): Promise<{ status: string; position?: number; expiresAt?: number; isMyTurn?: boolean }> {
+  async getQueueStatus(token: string): Promise<{ status: string; position?: number; expiresAt?: number; isMyTurn?: boolean; queueLength: number }> {
     const response = await fetch(`${this.baseUrl}/api/book/queue/status`, {
       headers: {
         'x-queue-token': token,
