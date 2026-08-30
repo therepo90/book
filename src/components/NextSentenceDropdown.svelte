@@ -67,18 +67,25 @@
 
   async function addSentence(text: string) {
     if (text && text.trim() !== "" && queueToken) {
+      isLoading = true;
+      try {
+        const fixedSentence = await apiService.addSentence(text.trim(), queueToken);
         newSentence = "";
         showOptions = false;
         queuePosition = null;
         isMyTurn = false;
         expiresAt = null;
-      const fixedSentence = await apiService.addSentence(text.trim(), queueToken);
         queueToken = null;
-      addSentenceToStoryWriter(fixedSentence);
+        addSentenceToStoryWriter(fixedSentence);
 
-      if (queueInterval) {
-        clearInterval(queueInterval);
-        queueInterval = undefined;
+        if (queueInterval) {
+          clearInterval(queueInterval);
+          queueInterval = undefined;
+        }
+      } catch (e) {
+        console.error("Error adding sentence:", e);
+      } finally {
+        isLoading = false;
       }
     }
   }
