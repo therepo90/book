@@ -49,12 +49,40 @@
   let isFlipped = $state(false);
   let pageTransition = $state(true);
   let turning = $state(false);
+  let endMarker = $state<HTMLElement | null>(null);
 
   $effect(() => {
     const p = startOddPage;
     pageOffset = p === 1 ? 0 : p - 3;
     isFlipped = p !== 1;
   });
+
+  function getLastPageNumber(): number {
+    if (!endMarker) return 1;
+    const offsetLeft = endMarker.offsetLeft;
+    const colIndex = Math.floor(offsetLeft / 400); // 400px na kolumnę
+    return colIndex + 1;
+  }
+
+  function jumpToPage(targetPage: number) {
+    if (turning) return;
+    const p = targetPage % 2 === 0 ? targetPage - 1 : targetPage;
+    if (p <= 1) {
+      pageOffset = 0;
+      isFlipped = false;
+    } else {
+      pageOffset = p - 3;
+      isFlipped = true;
+    }
+  }
+
+  function jumpToFirst() {
+    jumpToPage(1);
+  }
+
+  function jumpToLast() {
+    jumpToPage(getLastPageNumber());
+  }
 
   async function turnNext() {
     if (turning) return;
@@ -109,7 +137,7 @@
       <span class="page-number">{pageOffset + 1}</span>
     </div>
     <div class="text-content" style="transform: translateX(-{pageOffset * 400}px); width: 16000px;">
-      <p class="story-text">{story}</p>
+      <p class="story-text">{story}</p><span bind:this={endMarker} style="display: inline-block; width: 0; height: 0; line-height: 0;"></span>
       <NextSentenceDropdown addSentence={handleAddSentence} updateQueueLength={updateQueueLength} />
     </div>
     {#if !isFlipped && pageOffset > 0}
@@ -167,6 +195,11 @@
       </div>
     </div>
   </div>
+
+  <div class="book-nav-controls">
+    <button class="nav-btn" onclick={jumpToFirst} title="Jump to first page">&lt;&lt;</button>
+    <button class="nav-btn" onclick={jumpToLast} title="Jump to last page">&gt;&gt;</button>
+  </div>
 </div>
 
 <div class="queue-info">
@@ -194,6 +227,7 @@
     display: flex;
     justify-content: center;
     margin-top: 1rem;
+    margin-bottom: 4.5rem; /* Zwiększony margines na dole, aby zrobić miejsce na przyciski nawigacji */
     perspective: 2000px; /* For 3D effect */
     position: relative;
     transform-style: preserve-3d;
@@ -478,4 +512,43 @@
   }
 
   /* Buttons styling was here, removed to allow new interaction mechanics */
+
+  .book-nav-controls {
+    position: absolute;
+    bottom: -45px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 1.5rem;
+    z-index: 100;
+  }
+
+  .nav-btn {
+    background-color: #fcf8ee;
+    border: 1px solid #d4ccb6;
+    color: #8b4513; /* ciepły brąz pasujący do estetyki skórzanej okładki i papieru */
+    font-family: 'Special Elite', 'Courier New', Courier, monospace;
+    font-size: 1.2rem;
+    font-weight: bold;
+    padding: 6px 15px;
+    cursor: pointer;
+    border-radius: 4px;
+    box-shadow: inset 1px 1px 2px rgba(255, 255, 255, 0.8), 0 3px 6px rgba(0, 0, 0, 0.15);
+    transition: all 0.2s ease;
+    user-select: none;
+    pointer-events: auto; /* upewnijmy się, że można klikać przyciski */
+  }
+
+  .nav-btn:hover {
+    background-color: #8a7a65;
+    color: #fcf8ee;
+    border-color: #8a7a65;
+    box-shadow: 0 5px 12px rgba(0, 0, 0, 0.25);
+    transform: translateY(-2px);
+  }
+
+  .nav-btn:active {
+    transform: translateY(1px);
+    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.15);
+  }
 </style>
