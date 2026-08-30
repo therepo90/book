@@ -210,6 +210,7 @@
     box-shadow: inset 2px 2px 5px rgba(255, 255, 255, 0.1), 0 15px 40px rgba(0, 0, 0, 0.5);
     transform: translateZ(-20px);
     z-index: 0;
+    pointer-events: none;
   }
 
   .book-page {
@@ -233,7 +234,7 @@
     border-top-left-radius: 6px;
     border-bottom-left-radius: 6px;
     transform-origin: right;
-    transform: translateZ(-1px); /* Slight offset backwards to prevent z-fighting when page turns */
+    transform: translateZ(0); /* Avoid pushing it behind the Z=0 interaction layer */
     z-index: 1;
   }
 
@@ -274,7 +275,6 @@
   .right-page.flipped {
     transform: rotateY(-180deg);
     z-index: 10;
-    pointer-events: none !important;
   }
 
   .right-page.flipped .page-back {
