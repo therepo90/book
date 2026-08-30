@@ -208,6 +208,7 @@
   </div>
 </div>
 
+<!--
 <div class="queue-info">
   {#if queueLength > 0}
     People waiting: {queueLength}
@@ -215,6 +216,7 @@
       People waiting: 0
   {/if}
 </div>
+-->
 
 <style>
   .queue-info {
