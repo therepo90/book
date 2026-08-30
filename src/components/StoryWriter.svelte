@@ -6,6 +6,8 @@
   // Wstrzykiwanie zależności (Dependency Injection z wykorzystaniem setContext)
   setContext(apiServiceKey, new DefaultApiService());
 
+  let { initialPage = 1 } = $props<{ initialPage?: number }>();
+
   let story = $state("");
   let queueLength = $state(0);
 
@@ -31,7 +33,7 @@
     }
   }
 
-  // Dodaj komentarz, aby dodać obsługę WebSocket do aktualizacji historii w czasie rzeczywistym
+  // Add a comment to add WebSocket support for real-time story updates
   // TODO: Implement WebSocket for real-time story updates
   $effect(() => {
     // This is a temporary solution. A WebSocket connection would be more efficient.
@@ -41,10 +43,18 @@
     fetchStoryIfQueueChanges();
   });
 
+  // Calculate starting page parameters based on configurable initialPage
+  const startOddPage = $derived(initialPage % 2 === 0 ? initialPage - 1 : initialPage);
   let pageOffset = $state(0);
-  let isFlipped = $state(true);
+  let isFlipped = $state(false);
   let pageTransition = $state(true);
   let turning = $state(false);
+
+  $effect(() => {
+    const p = startOddPage;
+    pageOffset = p === 1 ? 0 : p - 3;
+    isFlipped = p !== 1;
+  });
 
   async function turnNext() {
     if (turning) return;
@@ -103,7 +113,7 @@
       <NextSentenceDropdown addSentence={handleAddSentence} updateQueueLength={updateQueueLength} />
     </div>
     {#if !isFlipped && pageOffset > 0}
-      <div class="page-curl left-curl" title="Poprzednia strona" onclick={turnBack} style="z-index:30;"></div>
+      <div class="page-curl left-curl" title="Previous page" onclick={turnBack} style="z-index:30;"></div>
     {/if}
   </div>
 
@@ -112,7 +122,7 @@
     <div class="book-page right-page-static" style="position:absolute; top:0; left:0; width:100%; height:100%; z-index:1; transform: translateZ(0); pointer-events: auto;">
       <div class="page-front" style="border-left:none;">
         <div class="page-decorations">
-          <span class="page-header">Rozdział I</span>
+          <span class="page-header">Chapter I</span>
           <span class="page-number">{pageOffset + 4}</span>
         </div>
         <div class="text-content" style="transform: translateX(-{(pageOffset + 3) * 400}px); width: 16000px;">
@@ -120,7 +130,7 @@
           <NextSentenceDropdown addSentence={handleAddSentence} updateQueueLength={updateQueueLength} />
         </div>
         {#if isFlipped}
-          <div class="page-curl" title="Następna strona" onclick={turnNext}></div>
+          <div class="page-curl" title="Next page" onclick={turnNext}></div>
         {/if}
       </div>
     </div>
@@ -130,7 +140,7 @@
       <div class="page-front">
         <div class="watermark"></div>
         <div class="page-decorations">
-          <span class="page-header">Rozdział I</span>
+          <span class="page-header">Chapter I</span>
           <span class="page-number">{pageOffset + 2}</span>
         </div>
         <div class="text-content" style="transform: translateX(-{(pageOffset + 1) * 400}px); width: 16000px;">
@@ -138,13 +148,13 @@
           <NextSentenceDropdown addSentence={handleAddSentence} updateQueueLength={updateQueueLength} />
         </div>
         {#if !isFlipped}
-          <div class="page-curl" title="Następna strona" onclick={turnNext}></div>
+          <div class="page-curl" title="Next page" onclick={turnNext}></div>
         {/if}
       </div>
       <div class="page-back">
         <!-- The visible back of the page when turned -->
         <div class="page-decorations">
-          <span class="page-header">Rozdział I</span>
+          <span class="page-header">Chapter I</span>
           <span class="page-number">{pageOffset + 3}</span>
         </div>
         <div class="text-content" style="transform: translateX(-{(pageOffset + 2) * 400}px); width: 16000px;">
@@ -152,7 +162,7 @@
           <NextSentenceDropdown addSentence={handleAddSentence} updateQueueLength={updateQueueLength} />
         </div>
         {#if isFlipped}
-          <div class="page-curl left-curl" title="Poprzednia strona" onclick={turnBack}></div>
+          <div class="page-curl left-curl" title="Previous page" onclick={turnBack}></div>
         {/if}
       </div>
     </div>
@@ -161,9 +171,9 @@
 
 <div class="queue-info">
   {#if queueLength > 0}
-    Oczekujących: {queueLength}
+    People waiting: {queueLength}
   {:else}
-    Kolejka pusta
+      People waiting: 0
   {/if}
 </div>
 

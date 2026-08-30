@@ -15,7 +15,7 @@ export class DefaultApiService implements ApiService {
       if (!response.ok) {
         throw new Error('API request failed');
       }
-      return response.json(); // Zwracamy bezpośrednio wynik parsowania JSON
+      return response.json(); // Return JSON parsing result directly
     } catch (error) {
       console.error("Fetch error: ", error);
       return [];

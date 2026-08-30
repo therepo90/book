@@ -19,7 +19,7 @@
   const apiService = getContext<ApiService>(apiServiceKey);
 
   async function openOptions() {
-    console.log("Button clicked! opening options...");
+    console.log("Button clicked! Opening options...");
     showOptions = true;
     isLoading = true;
     try {
@@ -36,7 +36,7 @@
         startQueueStatusPolling();
       }
     } catch (e) {
-      console.error("Błąd podczas dołączania do kolejki lub pobierania zdań:", e);
+      console.error("Error joining queue or fetching sentences:", e);
     } finally {
       isLoading = false;
     }
@@ -60,7 +60,7 @@
             console.error('Queue error', {statusResponse});
         }
       } catch (e) {
-        console.error("Błąd podczas sprawdzania statusu kolejki:", e);
+        console.error("Error checking queue status:", e);
       }
     }, 5000); // Poll every 5 seconds
   }
@@ -101,7 +101,7 @@
       const scrollX = window.scrollX || document.documentElement.scrollLeft;
 
       node.style.top = `${rect.top + scrollY - node.offsetHeight - 5}px`;
-      node.style.left = `${rect.left + scrollX + 8}px`; // +8px dodaje margines od ostatniego słowa
+      node.style.left = `${rect.left + scrollX + 8}px`; // +8px adds margin from the last word
     }
 
     requestAnimationFrame(updatePosition);
@@ -133,9 +133,9 @@
   <div class="options-wrapper" style="display:inline-block; width:0; height:0; position:relative;" bind:this={markerNode}>
     <div class="options-dropdown" use:portal>
       {#if isLoading}
-        <div class="loading-state">Pobieranie opcji...</div>
+        <div class="loading-state">Fetching options...</div>
       {:else if !isMyTurn && queuePosition !== null}
-        <div class="loading-state">Czekasz w kolejce. Twoja pozycja: {queuePosition}</div>
+        <div class="loading-state">Waiting in queue. Your position: {queuePosition}</div>
       {:else}
         {#each predefinedSentences as sentence}
           <button class="option-btn" onclick={() => addSentence(sentence)}>{sentence}</button>
@@ -144,7 +144,7 @@
                   type="text"
                   bind:value={newSentence}
                   onkeydown={handleKeydown}
-                  placeholder="Wpisz swoje zdanie..."
+                  placeholder="Enter your sentence..."
                   class="inline-input custom-input"
                   disabled={isLoading || !isMyTurn}
           />
@@ -184,7 +184,7 @@
   }
 
   .options-dropdown {
-    width: max-content; /* Lepsze skalowanie szerokości tekstu */
+    width: max-content; /* Better text width scaling */
     max-width: 380px;
     min-width: 320px;
     padding: 0.8rem;
@@ -202,14 +202,14 @@
     text-align: left;
     padding: 0.4rem;
     margin-bottom: 0.5rem;
-    font-size: 1.1rem; /* Zwiększony font */
+    font-size: 1.1rem; /* Increased font */
     font-family: 'Special Elite', 'Courier New', Courier, monospace;
     border: none;
     background: transparent;
     color: #444;
     cursor: pointer;
     border-bottom: 1px dashed transparent;
-    white-space: normal; /* Pozwala na zawijanie wierszy guzików dla wyświetlenia w całości */
+    white-space: normal; /* Allows button text to wrap for full display */
     line-height: 1.4;
   }
 
