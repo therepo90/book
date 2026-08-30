@@ -2,7 +2,7 @@
   import { getContext } from 'svelte';
   import { apiServiceKey, type ApiService } from '../api.ts';
 
-  let { addSentence: addSentenceToStoryWriter, updateQueueLength } = $props<{ addSentence: (text: string) => void; updateQueueLength: (length: number) => void }>();
+  let { addSentence: addSentenceToStoryWriter } = $props<{ addSentence: (text: string) => void;}>();
 
   let showOptions = $state(false);
   let newSentence = $state("");
@@ -28,7 +28,7 @@
       queuePosition = queueResponse.position;
       isMyTurn = queueResponse.isMyTurn;
       expiresAt = queueResponse.expiresAt || null;
-      updateQueueLength(queueResponse.queueLength);
+
 
       if (isMyTurn) {
         predefinedSentences = await apiService.getNextSentences();
@@ -48,11 +48,10 @@
       if (!queueToken) return;
       try {
         const statusResponse = await apiService.getQueueStatus(queueToken);
-        updateQueueLength(statusResponse.queueLength);
         if (statusResponse.status === 'active' && statusResponse.isMyTurn) {
+          predefinedSentences = await apiService.getNextSentences();
           isMyTurn = true;
           expiresAt = statusResponse.expiresAt || null;
-          predefinedSentences = await apiService.getNextSentences();
         } else if (statusResponse.status === 'waiting') {
           queuePosition = statusResponse.position || null;
           isMyTurn = false;
@@ -143,7 +142,7 @@
       {#if isLoading}
         <div class="loading-state">Please wait...</div>
       {:else if !isMyTurn && queuePosition !== null}
-        <div class="loading-state">Waiting in queue. Your position: {queuePosition}</div>
+        <div class="loading-state">Waiting in queue. Your position: {queuePosition -1}</div>
       {:else}
         {#each predefinedSentences as sentence}
           <button class="option-btn" onclick={() => addSentence(sentence)}>{sentence}</button>

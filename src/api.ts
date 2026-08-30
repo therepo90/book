@@ -1,9 +1,9 @@
 export interface ApiService {
   getNextSentences(): Promise<string[]>;
   joinQueue(): Promise<{ token: string; position: number; isMyTurn: boolean; expiresAt?: number; queueLength: number }>;
-  getQueueStatus(token: string): Promise<{ status: string; position?: number; expiresAt?: number; isMyTurn?: boolean; queueLength: number }>;
+  getQueueStatus(token?: string): Promise<{ lastStoryTimestampChange: number, status: string; position?: number; expiresAt?: number; isMyTurn?: boolean; queueLength: number }>;
   addSentence(sentence: string, token: string): Promise<string>;
-  getStory(): Promise<string>;
+  getStory(): Promise<{content:string;lastStoryTimestampChange:number; sentencesAddedSinceStart:Array<{sentence:string,timestamp:number}>}>;
 }
 export const apiServiceKey = Symbol('ApiService');
 export class DefaultApiService implements ApiService {
@@ -37,10 +37,10 @@ export class DefaultApiService implements ApiService {
     return response.json();
   }
 
-  async getQueueStatus(token: string): Promise<{ status: string; position?: number; expiresAt?: number; isMyTurn?: boolean; queueLength: number }> {
+  async getQueueStatus(token?: string): Promise<{ lastStoryTimestampChange: number, status: string; position?: number; expiresAt?: number; isMyTurn?: boolean; queueLength: number }> {
     const response = await fetch(`${this.baseUrl}/api/book/queue/status`, {
       headers: {
-        'x-queue-token': token,
+        'x-queue-token': token ? token : '',
       },
     });
     if (!response.ok) {
@@ -65,16 +65,15 @@ export class DefaultApiService implements ApiService {
     return data.sentence; // Return the fixed sentence from the backend
   }
 
-  async getStory(): Promise<string> {
+  async getStory(): Promise<{content:string;lastStoryTimestampChange:number; sentencesAddedSinceStart:Array<{sentence:string,timestamp:number}>}> {
     try {
       const response = await fetch(`${this.baseUrl}/api/book/story`);
       if (!response.ok) {
         throw new Error('Failed to fetch story');
       }
-      return response.text(); // Assuming the backend returns plain text markdown
+      return response.json();
     } catch (error) {
-      console.error("Fetch story error: ", error);
-      return "";
+      throw error;
     }
   }
 }

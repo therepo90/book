@@ -10,17 +10,21 @@
 
   let story = $state("");
   let queueLength = $state(0);
+  let lastStoryTimestampChange: number;
 
   const apiService = getContext<ApiService>(apiServiceKey);
 
   onMount(async () => {
-    story = await apiService.getStory();
+    const storyContent = await apiService.getStory();
+      lastStoryTimestampChange = storyContent.lastStoryTimestampChange;
+    story = storyContent.content;
     // Wait for DOM to update with the story content
     await tick();
     // Small delay to ensure endMarker position is calculated
     setTimeout(() => {
       jumpToLast();
     }, 100);
+      startQueueStatusPollingStory();
   });
 
   function handleAddSentence(text: string) {
@@ -30,24 +34,35 @@
   }
 
   function updateQueueLength(length: number) {
+      console.log({queueLength, length});
     queueLength = length;
   }
 
-  async function fetchStoryIfQueueChanges() {
-    if (queueLength > 0) {
-      story = await apiService.getStory();
-    }
-  }
+  function startQueueStatusPollingStory() {
+      setInterval(async () => {
+          try {
+              const statusResponse = await apiService.getQueueStatus();
+              updateQueueLength(statusResponse.queueLength);
 
+              if(lastStoryTimestampChange && statusResponse.lastStoryTimestampChange > lastStoryTimestampChange) {
+                  console.log("Story changed.. fetching story...");
+                  const storyRes = await apiService.getStory();
+                  story = storyRes.content;
+              }
+          } catch (e) {
+              console.error("Error checking queue status:", e);
+          }
+      }, 5000); // Poll every 5 seconds
+  }
   // Add a comment to add WebSocket support for real-time story updates
   // TODO: Implement WebSocket for real-time story updates
-  $effect(() => {
+  //$effect(() => {
     // This is a temporary solution. A WebSocket connection would be more efficient.
     // For now, we'll refetch the story if the queueLength changes and the user is not in the queue.
     // This assumes that a change in queueLength might indicate a new sentence was added by another user.
     // A more robust solution would involve the backend pushing updates via WebSocket.
-    fetchStoryIfQueueChanges();
-  });
+//    fetchStoryIfQueueChanges();
+  //});
 
   // Calculate starting page parameters based on configurable initialPage
   const startOddPage = $derived(initialPage % 2 === 0 ? initialPage - 1 : initialPage);
@@ -144,7 +159,7 @@
     </div>
     <div class="text-content" style="transform: translateX(-{pageOffset * 400}px); width: 16000px;">
       <p class="story-text">{story}</p><span bind:this={endMarker} style="display: inline-block; width: 0; height: 0; line-height: 0;"></span>
-      <NextSentenceDropdown addSentence={handleAddSentence} updateQueueLength={updateQueueLength} />
+      <NextSentenceDropdown addSentence={handleAddSentence}  />
     </div>
     {#if !isFlipped && pageOffset > 0}
       <div class="page-curl left-curl" title="Previous page" onclick={turnBack} style="z-index:30;"></div>
@@ -161,7 +176,7 @@
         </div>
         <div class="text-content" style="transform: translateX(-{(pageOffset + 3) * 400}px); width: 16000px;">
           <p class="story-text">{story}</p>
-          <NextSentenceDropdown addSentence={handleAddSentence} updateQueueLength={updateQueueLength} />
+          <NextSentenceDropdown addSentence={handleAddSentence}  />
         </div>
         {#if isFlipped}
           <div class="page-curl" title="Next page" onclick={turnNext}></div>
@@ -179,7 +194,7 @@
         </div>
         <div class="text-content" style="transform: translateX(-{(pageOffset + 1) * 400}px); width: 16000px;">
           <p class="story-text">{story}</p>
-          <NextSentenceDropdown addSentence={handleAddSentence} updateQueueLength={updateQueueLength} />
+          <NextSentenceDropdown addSentence={handleAddSentence}  />
         </div>
         {#if !isFlipped}
           <div class="page-curl" title="Next page" onclick={turnNext}></div>
@@ -193,7 +208,7 @@
         </div>
         <div class="text-content" style="transform: translateX(-{(pageOffset + 2) * 400}px); width: 16000px;">
           <p class="story-text">{story}</p>
-          <NextSentenceDropdown addSentence={handleAddSentence} updateQueueLength={updateQueueLength} />
+          <NextSentenceDropdown addSentence={handleAddSentence}  />
         </div>
         {#if isFlipped}
           <div class="page-curl left-curl" title="Previous page" onclick={turnBack}></div>
